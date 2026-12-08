@@ -1,0 +1,22 @@
+# Emotion and trauma
+
+Emotion decides what memory keeps. Arousal releases stress hormones, and through noradrenergic activation of the amygdala these strengthen the consolidation of significant experiences, which is why we remember the few days that mattered and forget the rest. Under extreme conditions the same system can produce trauma memories: intrusive, sensory, involuntary and present-tense, dissociated from the narrative self, and resistant to the integration that ordinary memory undergoes. This category runs from neurobiology (McGaugh) and clinical theory (van der Kolk) to interventions that try to reshape emotional memory during consolidation or reconsolidation (Holmes's Tetris "cognitive vaccine", Brunet's propranolol therapy). It then turns to the largest human records of traumatic remembering, the Fortunoff and USC Shoah Foundation testimony archives, and to the two most searching humanistic readings of them: Langer's typology of "deep", "anguished" and "tainted" memory, and Primo Levi's analysis of how both victims and perpetrators reshape the memory of an offence. Nostalgia (Sedikides & Wildschut) shows the other side, where emotional memory works as a resource for meaning, self-continuity and connection.
+
+| slug | title | author / year | type | access | note |
+|---|---|---|---|---|---|
+| mcgaugh-2013-making-lasting-memories | Making lasting memories: Remembering the significant | McGaugh, 2013 (PNAS) | review | copyrighted-summary | Stress hormones, basolateral amygdala, noradrenaline. HSAM |
+| vanderkolk-fisler-1995-fragmentary-traumatic-memories | Dissociation and the fragmentary nature of traumatic memories | van der Kolk & Fisler, 1995 | paper | copyrighted-summary | Trauma first recalled as sensory fragments, narrative later. Contested |
+| holmes-2009-tetris-flashbacks | Can playing Tetris reduce the build-up of flashbacks for trauma? | Holmes, James, Coode-Bate & Deeprose, 2009 | paper | open-access (CC-BY), PDF + full text | Visuospatial interference reduces intrusions but not recognition |
+| brunet-2018-propranolol-reconsolidation-ptsd | Reduction of PTSD symptoms with pre-reactivation propranolol therapy (RCT) | Brunet et al., 2018 | paper | copyrighted-summary | Reconsolidation blockade in the clinic. Includes 2008 pilot and the 2022 meta-analysis dispute |
+| usc-shoah-foundation-visual-history-archive | USC Shoah Foundation Visual History Archive | founded by Spielberg, 1994 | oral-history | copyrighted-summary | 60,394 testimonies, 32 languages, 56 countries. Dimensions in Testimony |
+| fortunoff-archive-holocaust-testimonies | Fortunoff Video Archive for Holocaust Testimonies | Vlock, Laub, Hartman et al., 1979– | oral-history | copyrighted-summary | First video testimony archive. Witness-centred method. 4,400+ testimonies |
+| langer-1991-holocaust-testimonies-ruins-of-memory | Holocaust Testimonies: The Ruins of Memory | Langer, 1991 | book-chapter | copyrighted-summary | Deep, anguished, humiliated, tainted and unheroic memory. NBCC award |
+| levi-1986-memory-of-the-offence | The Memory of the Offence (The Drowned and the Saved, ch. 1) | Primo Levi, 1986 | essay | copyrighted-summary | Memory as "marvelous but fallacious". Perpetrators' sincere lies, stereotyped retelling |
+| sedikides-2008-nostalgia-past-present-future | Nostalgia: Past, Present, and Future | Sedikides, Wildschut, Arndt & Routledge, 2008 | review | open-access (author-hosted), PDF + full text | Nostalgia went from disease to adaptive, social, self-boosting emotion |
+
+## Tried but not obtained
+- **McGaugh 2013 full text** (PNAS / PMC3690616). PNAS PDF returned 403, PMC is behind a browser challenge for automated clients, and the E-utilities record holds metadata only. Summarised from the abstract and the established literature.
+- **McGaugh 2004, Annual Review of Neuroscience**, **Phelps 2004** (Current Opinion in Neurobiology), and **Brunet et al. 2018** full text. Paywalled.
+- **Sedikides & Wildschut 2024, "On the nature of nostalgia"** (Emotion Review, CC-BY, DOI 10.1177/17540739241303497). SAGE PDF returned 403 and the Southampton eprints page returned 401. The 2008 review was used instead, and the 2024 paper is listed under `related`.
+- **van der Kolk & Fisler 1995** full text. Wiley, paywalled. Summary built from the PubMed abstract.
+- **Primo Levi and Lawrence Langer.** In copyright. Summaries only. The Levi publisher page (Simon & Schuster) returned 403, so the source link points to the book's Wikipedia entry.
