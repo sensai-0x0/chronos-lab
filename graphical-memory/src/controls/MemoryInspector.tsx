@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useMemo } from "react";
+import { PointCloudBrain } from "../components/PointCloudBrain";
 import type { MemoryGraph } from "../memory/types";
 import { rankByImportance, toViewModel } from "../memory/view-model";
 import { communityColour } from "../visualisation/palette";
@@ -20,6 +21,7 @@ export function MemoryInspector({ graph, selectedId, onSelect }: MemoryInspector
   if (selectedId === null || !graph.hasNode(selectedId)) {
     return (
       <section className="rounded-xl border border-hairline bg-elevated/90 p-4 backdrop-blur-md" aria-labelledby="inspector-title">
+        <PointCloudBrain memoryKind={null} label={null} />
         <h2 id="inspector-title" className="mb-3 font-display text-sm font-semibold text-starlight">
           Most important memories
         </h2>
@@ -52,6 +54,7 @@ export function MemoryInspector({ graph, selectedId, onSelect }: MemoryInspector
       className="rounded-xl border border-hairline bg-elevated/90 p-4 backdrop-blur-md"
       aria-labelledby="inspector-title"
     >
+      <PointCloudBrain memoryKind={memory.kind} community={memory.community ?? 0} label={memory.label} />
       <div className="flex items-start justify-between gap-2">
         <h2 id="inspector-title" className="font-display text-sm font-semibold text-resonance">
           {memory.label}
