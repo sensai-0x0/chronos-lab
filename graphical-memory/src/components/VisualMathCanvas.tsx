@@ -22,14 +22,29 @@ interface VisualMathCanvasProps {
 function InteractiveCanvas({
   mode,
   heightClass,
+  title,
 }: {
   readonly mode: VisualMathKey;
   readonly heightClass: string;
+  readonly title: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const reducedMotion = useReducedMotion();
   const [readout, setReadout] = useState("");
+  const [speed, setSpeed] = useState(0.55);
+  const [paused, setPaused] = useState(false);
+  const [positionX, setPositionX] = useState(0.5);
+  const speedRef = useRef(0.55);
+  const pausedRef = useRef(false);
   const pointerRef = useRef({ x: 0.5, y: 0.5, active: false });
+
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -78,7 +93,7 @@ function InteractiveCanvas({
       const cx = w / 2;
       const cy = h / 2;
       const scale = Math.min(w, h) * 0.39;
-      const dt = reducedMotion ? 0 : 0.016;
+      const dt = reducedMotion || pausedRef.current ? 0 : 0.016 * speedRef.current;
       time += dt;
 
       if (mode === "weave") {
@@ -169,9 +184,10 @@ function InteractiveCanvas({
         }
         setReadout(`90 trajectories · vector field advection`);
       } else if (mode === "attractor") {
-        if (!reducedMotion) {
+        if (!reducedMotion && !pausedRef.current) {
+          const stepDt = 0.007 * speedRef.current;
           for (let s = 0; s < 2; s++) {
-            lorenzState = stepLorenzRK4(lorenzState, 0.007);
+            lorenzState = stepLorenzRK4(lorenzState, stepDt);
             lorenzTrail.push(lorenzState);
             if (lorenzTrail.length > 520) lorenzTrail.shift();
           }
@@ -229,25 +245,118 @@ function InteractiveCanvas({
     return () => window.cancelAnimationFrame(rafId);
   }, [mode, reducedMotion]);
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const step = 0.05;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = Math.min(1, pointerRef.current.x + step);
+      pointerRef.current = { ...pointerRef.current, x: next, active: true };
+      setPositionX(next);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = Math.max(0, pointerRef.current.x - step);
+      pointerRef.current = { ...pointerRef.current, x: next, active: true };
+      setPositionX(next);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const nextY = Math.max(0, pointerRef.current.y - step);
+      pointerRef.current = { ...pointerRef.current, y: nextY, active: true };
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const nextY = Math.min(1, pointerRef.current.y + step);
+      pointerRef.current = { ...pointerRef.current, y: nextY, active: true };
+    } else if (e.key === " ") {
+      e.preventDefault();
+      setPaused((p) => !p);
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      pointerRef.current = { x: 0.5, y: 0.5, active: false };
+      setPositionX(0.5);
+      setSpeed(0.55);
+      setPaused(false);
+    }
+  };
+
   return (
-    <div className="relative overflow-hidden rounded-xl border border-hairline bg-void">
-      <canvas
-        ref={canvasRef}
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          pointerRef.current = {
-            x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
-            y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
-            active: true,
-          };
-        }}
-        onPointerLeave={() => {
-          pointerRef.current.active = false;
-        }}
-        className={`block w-full cursor-crosshair ${heightClass}`}
-      />
-      <div className="pointer-events-none absolute bottom-2.5 left-3 rounded-full border border-hairline bg-elevated/85 px-3 py-1 font-mono text-[11px] text-neural backdrop-blur-md">
-        {readout || "Move pointer across canvas to interact"}
+    <div className="space-y-3">
+      <div className="relative overflow-hidden rounded-xl border border-hairline bg-void">
+        <canvas
+          ref={canvasRef}
+          tabIndex={0}
+          role="application"
+          aria-label={`${title} interactive canvas. Use arrow keys to steer, Space to pause, R to reset.`}
+          onKeyDown={handleKeyDown}
+          onPointerMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            pointerRef.current = { x, y, active: true };
+            setPositionX(x);
+          }}
+          onPointerLeave={() => {
+            pointerRef.current.active = false;
+          }}
+          className={`block w-full cursor-crosshair focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${heightClass}`}
+        />
+        <div className="pointer-events-none absolute bottom-2.5 left-3 rounded-full border border-hairline bg-elevated/85 px-3 py-1 font-mono text-[11px] text-neural backdrop-blur-md">
+          {readout || "Move pointer or use arrow keys to steer"}
+        </div>
+      </div>
+
+      {/* Position-tuned speed & keyboard direction controls (styled like Music Tone) */}
+      <div className="grid gap-3 rounded-xl border border-hairline bg-void/70 p-3.5 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+        <div>
+          <div className="flex items-center justify-between font-mono text-[11px] text-muted">
+            <label htmlFor={`vm-pos-${mode}`}>Position / parameter</label>
+            <output htmlFor={`vm-pos-${mode}`} className="text-neural">
+              {Math.round(positionX * 100)}%
+            </output>
+          </div>
+          <input
+            id={`vm-pos-${mode}`}
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={positionX}
+            onChange={(e) => {
+              const v = e.currentTarget.valueAsNumber;
+              setPositionX(v);
+              pointerRef.current = { ...pointerRef.current, x: v, active: true };
+            }}
+            className="mt-1.5 w-full accent-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+          />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between font-mono text-[11px] text-muted">
+            <label htmlFor={`vm-speed-${mode}`}>Simulation speed</label>
+            <output htmlFor={`vm-speed-${mode}`} className="text-resonance">
+              {speed.toFixed(2)}×
+            </output>
+          </div>
+          <input
+            id={`vm-speed-${mode}`}
+            type="range"
+            min={0.1}
+            max={2.0}
+            step={0.05}
+            value={speed}
+            onChange={(e) => setSpeed(e.currentTarget.valueAsNumber)}
+            className="mt-1.5 w-full accent-resonance focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            className="rounded-full border border-hairline bg-elevated px-3 py-1.5 font-mono text-[11px] text-starlight transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+          >
+            {paused ? "Play" : "Pause"}
+          </button>
+          <span className="hidden font-mono text-[10px] text-muted md:inline">← ↑ ↓ →</span>
+        </div>
       </div>
     </div>
   );
@@ -278,7 +387,7 @@ export function VisualMathCanvas({ mode, title }: VisualMathCanvasProps) {
         </button>
       </div>
 
-      <InteractiveCanvas mode={mode} heightClass="h-60 sm:h-72" />
+      <InteractiveCanvas mode={mode} heightClass="h-60 sm:h-72" title={title} />
 
       <AnimatePresence>
         {fullscreen && (
@@ -302,7 +411,7 @@ export function VisualMathCanvas({ mode, title }: VisualMathCanvasProps) {
               </button>
             </div>
             <div className="min-h-0 flex-1">
-              <InteractiveCanvas mode={mode} heightClass="h-[calc(100vh-7rem)]" />
+              <InteractiveCanvas mode={mode} heightClass="h-[calc(100vh-12rem)]" title={title} />
             </div>
           </motion.div>
         )}

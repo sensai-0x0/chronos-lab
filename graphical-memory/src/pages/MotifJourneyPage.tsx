@@ -92,10 +92,13 @@ function JourneyStage({ journey }: { readonly journey: MotifJourney }) {
 
       {/* Left header: Music over 300 years + Evolutionary Pressure toggle */}
       <motion.header
+        drag
+        dragMomentum={false}
+        dragElastic={0.08}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={SPRING}
-        className="fixed top-4 left-4 z-20 max-w-sm space-y-2"
+        className="fixed top-4 left-4 z-40 max-w-sm cursor-grab space-y-2 active:cursor-grabbing"
       >
         <div className="rounded-xl border border-hairline bg-elevated/82 p-3.5 backdrop-blur-md">
           <div className="flex items-center justify-between gap-2">
@@ -163,7 +166,12 @@ function JourneyStage({ journey }: { readonly journey: MotifJourney }) {
         </AnimatePresence>
       </motion.header>
 
-      <div className="fixed bottom-3 left-4 z-30 flex flex-wrap items-center gap-2">
+      <motion.div
+        drag
+        dragMomentum={false}
+        dragElastic={0.08}
+        className="fixed bottom-3 left-4 z-40 flex cursor-grab flex-wrap items-center gap-2 active:cursor-grabbing"
+      >
         <div className="rounded-full border border-hairline bg-elevated/85 px-3.5 py-1.5 font-mono text-[11px] text-muted backdrop-blur-md">
           <span className="text-starlight">{visibleCount}</span> of {graph.order} nodes ·{" "}
           <span className="text-neural">{journey.links.filter((link) => link.kind === "transformation").length}</span>{" "}
@@ -179,11 +187,14 @@ function JourneyStage({ journey }: { readonly journey: MotifJourney }) {
             {dockOpen ? "Hide panel" : "Show panel"}
           </button>
         </Tooltip>
-      </div>
+      </motion.div>
 
       <AnimatePresence>
         {dockOpen && (
           <motion.aside
+            drag
+            dragMomentum={false}
+            dragElastic={0.08}
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 24 }}

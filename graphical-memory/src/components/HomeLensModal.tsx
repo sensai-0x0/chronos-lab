@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useEffect } from "react";
 import { useLens } from "../context/LensContext";
 import { LensToggle } from "./LensToggle";
 
@@ -9,6 +10,15 @@ interface HomeLensModalProps {
 
 export function HomeLensModal({ open, onClose }: HomeLensModalProps) {
   const { lens } = useLens();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   return (
     <AnimatePresence>
@@ -36,7 +46,17 @@ export function HomeLensModal({ open, onClose }: HomeLensModalProps) {
                   Complex ideas, human results
                 </h2>
               </div>
-              <LensToggle compact />
+              <div className="flex items-center gap-2">
+                <LensToggle compact />
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-void/70 text-sm text-muted transition-colors hover:border-resonance hover:text-starlight"
+                >
+                  ×
+                </button>
+              </div>
             </div>
 
             <p className="mt-3.5 text-xs leading-relaxed text-muted sm:text-sm">

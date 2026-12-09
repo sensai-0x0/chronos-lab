@@ -1,21 +1,23 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LensToggle } from "./LensToggle";
+import { useNavigationDepth } from "../context/NavigationContext";
 import { Tooltip } from "./Tooltip";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", tip: "Chronos Lab overview & three regimes" },
   { href: "/lab", label: "Memory Lab", tip: "Interactive 2D/3D neural memory graph", hint: "BlendedView · Point-cloud brain" },
   { href: "/journey", label: "300 Years", tip: "Music over 300 years (1738–2022)", hint: "Linear evolution · Ancestors & descendants" },
-  { href: "/visual-math", label: "Visual Math", tip: "Six lenses & Cadence Harmonograph", hint: "Live interactive canvases" },
-  { href: "/music", label: "Music🎶", tip: "Ode to music & interactive sine-wave oscilloscope", hint: "110 Hz – 1760 Hz" },
+  { href: "/visual-math", label: "Visual Math", tip: "Seven lenses & Cadence Harmonograph", hint: "Live interactive canvases" },
+  { href: "/music", label: "Music", tip: "Ode to music & interactive sine-wave oscilloscope", hint: "110 Hz – 1760 Hz" },
   { href: "/cyber", label: "Cyber", tip: "SHA-256 Avalanche, Adversarial Flatlands & Defender Islands", hint: "Timing & complex systems" },
-  { href: "/vision", label: "Vision", tip: "Founding principles, Wonder & Memory Atlas" },
+  { href: "/philosophy", label: "Philosophy", tip: "Contemplative mathematics, world models & honest instruments" },
+  { href: "/vision", label: "Vision", tip: "Chronos Lab vision & testament" },
 ] as const;
 
 export function TopNav() {
   const [location] = useLocation();
+  const { focusMode } = useNavigationDepth();
   const isCanvasRoute = location === "/lab" || location === "/journey" || location.startsWith("/journey/");
 
   const [hovered, setHovered] = useState(false);
@@ -50,7 +52,7 @@ export function TopNav() {
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
-  const visible = hovered || focused || (isCanvasRoute ? initialPeek : atTop);
+  const visible = !focusMode && (hovered || focused || (isCanvasRoute ? initialPeek : atTop));
 
   return (
     <>
@@ -114,10 +116,6 @@ export function TopNav() {
                 </Tooltip>
               );
             })}
-          </div>
-
-          <div className="hidden lg:block">
-            <LensToggle compact />
           </div>
         </nav>
       </motion.header>

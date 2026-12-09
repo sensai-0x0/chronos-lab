@@ -36,7 +36,17 @@ export function MemoryLabIntroModal({ open, onClose }: MemoryLabIntroModalProps)
                   How to explore living memory
                 </h2>
               </div>
-              <LensToggle compact />
+              <div className="flex items-center gap-2">
+                <LensToggle compact />
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-void/70 text-sm text-muted transition-colors hover:border-resonance hover:text-starlight"
+                >
+                  ×
+                </button>
+              </div>
             </div>
 
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted">

@@ -15,12 +15,12 @@ export interface CameraPose {
 }
 
 export const DEFAULT_LAB_CAMERA: CameraPose = {
-  position: { x: 0, y: 40, z: 360 },
+  position: { x: 0, y: 20, z: 185 },
   lookAt: { x: 0, y: 0, z: 0 },
 };
 
 export const TOP_DOWN_CAMERA: CameraPose = {
-  position: { x: 0, y: 380, z: 12 },
+  position: { x: 0, y: 250, z: 12 },
   lookAt: { x: 0, y: 0, z: 0 },
 };
 

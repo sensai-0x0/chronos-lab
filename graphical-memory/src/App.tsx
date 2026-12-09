@@ -1,11 +1,19 @@
 import { MotionConfig } from "framer-motion";
 import { Suspense, lazy } from "react";
 import { Route, Switch } from "wouter";
+import { BreadcrumbRail } from "./components/BreadcrumbRail";
+import { CanvasExplainerModal } from "./components/CanvasExplainerModal";
+import { EaselSheet } from "./components/EaselSheet";
+import { EmergentLensDock } from "./components/EmergentLensDock";
+import { LivingEaselBackdrop } from "./components/LivingEaselBackdrop";
 import { TopNav } from "./components/TopNav";
 import { LensProvider } from "./context/LensContext";
+import { NavigationProvider } from "./context/NavigationContext";
 import { CyberPage } from "./pages/CyberPage";
 import { HomePage } from "./pages/HomePage";
+import { MathLevelsPage } from "./pages/MathLevelsPage";
 import { MusicPage } from "./pages/MusicPage";
+import { PhilosophyPage } from "./pages/PhilosophyPage";
 import { VisionPage } from "./pages/VisionPage";
 import { VisualMathPage } from "./pages/VisualMathPage";
 
@@ -29,21 +37,77 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LensProvider>
-        <div className="min-h-screen bg-void text-starlight">
-          <TopNav />
-          <Suspense fallback={<RouteFallback />}>
-            <Switch>
-              <Route path="/" component={HomePage} />
-              <Route path="/lab" component={MemoryLabPage} />
-              <Route path="/journey/:nodeId?" component={MotifJourneyPage} />
-              <Route path="/visual-math" component={VisualMathPage} />
-              <Route path="/music" component={MusicPage} />
-              <Route path="/cyber" component={CyberPage} />
-              <Route path="/vision" component={VisionPage} />
-              <Route component={HomePage} />
-            </Switch>
-          </Suspense>
-        </div>
+        <NavigationProvider>
+          <div className="relative min-h-screen bg-void text-starlight">
+            <LivingEaselBackdrop />
+            <TopNav />
+            <BreadcrumbRail />
+            <CanvasExplainerModal />
+            <EmergentLensDock />
+            <Suspense fallback={<RouteFallback />}>
+              <Switch>
+                <Route path="/">
+                  {() => (
+                    <EaselSheet title="Home">
+                      <HomePage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/lab" component={MemoryLabPage} />
+                <Route path="/journey/:nodeId?" component={MotifJourneyPage} />
+                <Route path="/visual-math">
+                  {() => (
+                    <EaselSheet title="Visual Math">
+                      <VisualMathPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/mathematics/levels">
+                  {() => (
+                    <EaselSheet title="Mathematics by Level">
+                      <MathLevelsPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/music">
+                  {() => (
+                    <EaselSheet title="Music">
+                      <MusicPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/cyber">
+                  {() => (
+                    <EaselSheet title="Cyber">
+                      <CyberPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/philosophy">
+                  {() => (
+                    <EaselSheet title="Philosophy">
+                      <PhilosophyPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/vision">
+                  {() => (
+                    <EaselSheet title="Vision">
+                      <VisionPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route>
+                  {() => (
+                    <EaselSheet title="Home">
+                      <HomePage />
+                    </EaselSheet>
+                  )}
+                </Route>
+              </Switch>
+            </Suspense>
+          </div>
+        </NavigationProvider>
       </LensProvider>
     </MotionConfig>
   );

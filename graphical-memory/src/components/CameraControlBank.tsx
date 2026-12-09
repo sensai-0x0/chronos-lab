@@ -6,6 +6,7 @@ interface CameraControlBankProps {
   readonly onPan: (dx: number, dy: number) => void;
   readonly onTopDown: () => void;
   readonly onReset: () => void;
+  readonly onFitScreen?: () => void;
 }
 
 const BTN =
@@ -17,6 +18,7 @@ export function CameraControlBank({
   onPan,
   onTopDown,
   onReset,
+  onFitScreen,
 }: CameraControlBankProps) {
   return (
     <div
@@ -75,7 +77,7 @@ export function CameraControlBank({
         <span />
       </div>
 
-      {/* Overhead view preset */}
+      {/* Overhead & Fit view presets */}
       <div className="flex flex-col gap-1 border-l border-hairline pl-2">
         <Tooltip content="Overhead plane perspective">
           <button
@@ -86,6 +88,17 @@ export function CameraControlBank({
             Top
           </button>
         </Tooltip>
+        {onFitScreen && (
+          <Tooltip content="Zoom out to fit entire graph on screen">
+            <button
+              type="button"
+              onClick={onFitScreen}
+              className="rounded-lg border border-neural/50 bg-neural/10 px-2 py-1 font-mono text-[10px] text-neural transition-colors hover:border-neural hover:bg-neural/20 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neural"
+            >
+              Fit
+            </button>
+          </Tooltip>
+        )}
         <Tooltip content="Restore default perspective">
           <button
             type="button"

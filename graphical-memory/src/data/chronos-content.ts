@@ -11,8 +11,10 @@ export interface Discipline {
   readonly anchor: string;
 }
 
+export type VisualMathIndexKey = VisualMathKey | "harmonograph";
+
 export interface VisualMathMode {
-  readonly id: VisualMathKey;
+  readonly id: VisualMathIndexKey;
   readonly name: string;
   readonly essence: string;
   readonly realLife: string;
@@ -192,6 +194,25 @@ export const VISUAL_MATH_MODES: readonly VisualMathMode[] = [
       ],
       plainMeaning: "Even when distances warp, the deep connectivity—islands, bridges, and loops—tells the true shape of a network.",
       tangibleExample: "A coffee mug and a doughnut share the exact same single-hole topology, no matter how you sculpt the clay.",
+    },
+  },
+  {
+    id: "harmonograph",
+    name: "Harmonograph",
+    essence: "Coupled damped ratios",
+    realLife: "Two swinging pendulums tracing luminous rosettes wherever their rhythms meet in simple whole-number ratios.",
+    mathematics: "Damped orthogonal harmonic oscillators x(t) = e^(−δt)sin(t), y(t) = e^(−δt)sin(ρt + φ) with continued-fraction ratio locking.",
+    status: "Active in Lab",
+    translation: {
+      formula: "x(t) = e^(−δt)·sin(t),   y(t) = e^(−δt)·sin(ρt + φ)",
+      tokens: [
+        { symbol: "e^(−δt)", words: "energy gently fading over time" },
+        { symbol: "sin(t)", words: "first pendulum swinging steadily" },
+        { symbol: "sin(ρt + φ)", words: "second stream swinging at ratio ρ" },
+        { symbol: "2π / |q·ρ − p|", words: "how slowly the rosette precesses" },
+      ],
+      plainMeaning: "Two rhythms swing at right angles; wherever their ratio nears a simple fraction p : q, a crisp geometric rosette locks in.",
+      tangibleExample: "Read Stream A as a sensor sweep and Stream B as a rhythmic beacon—steady cadence draws an unmistakable figure.",
     },
   },
 ];

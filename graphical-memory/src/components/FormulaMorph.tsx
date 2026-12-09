@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { Tooltip } from "./Tooltip";
 
 export interface FormulaToken {
   readonly symbol: string;
@@ -41,21 +42,29 @@ export function FormulaMorph({ translation, label = "Mathematical foundation" }:
   }, [open, translation.formula, translation.tokens.length]);
 
   return (
-    <div className="rounded-xl border border-hairline bg-void/75 p-4 transition-colors hover:border-neural/60">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs text-muted">{label}</span>
-          <span className="rounded-full border border-hairline px-2.5 py-0.5 text-[11px] text-resonance">
-            {open ? "Close translation" : "Translate symbols"}
-          </span>
-        </div>
-        <code className="mt-1.5 block font-mono text-sm text-neural">{translation.formula}</code>
-      </button>
+    <div
+      className={`rounded-xl border bg-void/75 p-4 transition-colors ${
+        open ? "border-resonance/60" : "border-hairline hover:border-neural/70"
+      }`}
+    >
+      <Tooltip content={open ? "Click equation to collapse description" : "Click equation to evoke its plain-language description"}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="group w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-xs text-muted">{label}</span>
+            <span className="rounded-full border border-hairline px-2.5 py-0.5 text-[11px] text-resonance transition-colors group-hover:border-resonance">
+              {open ? "Hide description" : "Click equation to explain"}
+            </span>
+          </div>
+          <code className="mt-2 block font-mono text-sm text-neural underline decoration-neural/30 decoration-dotted underline-offset-4 transition-colors group-hover:text-starlight group-hover:decoration-resonance">
+            {translation.formula}
+          </code>
+        </button>
+      </Tooltip>
 
       <AnimatePresence initial={false}>
         {open && (

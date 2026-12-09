@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useLens } from "../context/LensContext";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
@@ -30,6 +31,29 @@ const SHA256_TRANSLATION: FormulaTranslation = {
     "Like dropping a single grain of dye into a turbulent eddy: within ten turns, you can no longer tell where the drop landed—yet the exact same drop always paints the exact same swirling fingerprint.",
 };
 
+const CHECKPOINTS: Readonly<Record<number, { readonly title: string; readonly realLife: string; readonly mathematics: string }>> = {
+  16: {
+    title: "Round 16 · First quarter-mix",
+    realLife: "The single flipped bit has now rippled across multiple 32-bit lanes—early structure is dissolving.",
+    mathematics: "16 rounds of Ch/Maj/Σ₀/Σ₁ complete; message schedule words W₀..W₁₅ have entered the state.",
+  },
+  32: {
+    title: "Round 32 · Halfway diffusion",
+    realLife: "Halfway through compression: the twin messages already look nearly unrelated.",
+    mathematics: "Expanded schedule W₁₆..W₃₁ active; Hamming distance approaches ~50% Strict Avalanche equilibrium.",
+  },
+  48: {
+    title: "Round 48 · Avalanche saturation",
+    realLife: "Any remaining trace of the original difference is thoroughly scrambled across all 256 bits.",
+    mathematics: "Three-quarter compression complete; local bit-level correlations are statistically indistinguishable from noise.",
+  },
+  64: {
+    title: "Round 64 · Final 256-bit digest",
+    realLife: "Compression finishes by adding the starting fingerprint back in—locking a one-way seal.",
+    mathematics: "Davies–Meyer feed-forward (H⁽ⁱ⁾ = H⁽ⁱ⁻¹⁾ + state) produces the final 256-bit FIPS 180-4 digest.",
+  },
+};
+
 export function CryptoAvalancheVisualiser() {
   const { lens } = useLens();
   const reducedMotion = useReducedMotion();
@@ -37,6 +61,9 @@ export function CryptoAvalancheVisualiser() {
   const [input, setInput] = useState("Peace and Love, World.");
   const [round, setRound] = useState(64);
   const [playing, setPlaying] = useState(!reducedMotion);
+  const [speed, setSpeed] = useState(1.0);
+  const [autoHalt, setAutoHalt] = useState(true);
+  const [haltedAt, setHaltedAt] = useState<number | null>(null);
 
   const twin = useMemo(() => flipOneBitInText(input), [input]);
   const traceA = useMemo(() => sha256Trace(input), [input]);
@@ -48,25 +75,34 @@ export function CryptoAvalancheVisualiser() {
     if (reducedMotion) {
       setRound(64);
       setPlaying(false);
+      setHaltedAt(null);
       return;
     }
     setRound(0);
+    setHaltedAt(null);
     setPlaying(true);
   }, [input, reducedMotion]);
 
   useEffect(() => {
     if (!playing) return;
+    const intervalMs = Math.max(20, Math.round(72 / speed));
     const timer = window.setInterval(() => {
       setRound((r) => {
-        if (r >= 64) {
+        const next = r + 1;
+        if (next >= 64) {
           setPlaying(false);
+          if (autoHalt) setHaltedAt(64);
           return 64;
         }
-        return r + 1;
+        if (autoHalt && CHECKPOINTS[next]) {
+          setPlaying(false);
+          setHaltedAt(next);
+        }
+        return next;
       });
-    }, 65);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, speed, autoHalt]);
 
   const wordsA = round === 64 ? traceA.digestWords : (traceA.rounds[round] ?? traceA.digestWords);
   const wordsB = round === 64 ? traceB.digestWords : (traceB.rounds[round] ?? traceB.digestWords);
@@ -101,10 +137,23 @@ export function CryptoAvalancheVisualiser() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAutoHalt((v) => !v)}
+            aria-pressed={autoHalt}
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              autoHalt
+                ? "border-neural bg-neural/15 text-neural"
+                : "border-hairline bg-void text-muted hover:text-starlight"
+            }`}
+          >
+            Milestone halts: {autoHalt ? "On" : "Off"}
+          </button>
           <button
             type="button"
             onClick={() => {
+              setHaltedAt(null);
               setRound(0);
               setPlaying(true);
             }}
@@ -114,13 +163,78 @@ export function CryptoAvalancheVisualiser() {
           </button>
           <button
             type="button"
-            onClick={() => setPlaying((p) => !p)}
+            onClick={() => {
+              if (round >= 64) setRound(0);
+              setHaltedAt(null);
+              setPlaying((p) => !p);
+            }}
             className="rounded-full border border-hairline bg-void px-3.5 py-1.5 text-xs text-starlight transition-colors hover:border-neural"
           >
-            {playing ? "Pause" : "Play"}
+            {playing ? "Pause" : haltedAt !== null && round < 64 ? "Continue" : "Play"}
           </button>
         </div>
       </div>
+
+      {/* Clear 3-step directions */}
+      <ol className="grid gap-2 rounded-xl border border-hairline bg-void/60 p-3 text-xs text-muted sm:grid-cols-3">
+        <li className="flex items-start gap-2">
+          <span className="font-mono text-resonance">1.</span>
+          <span>Type a phrase or pick a preset below to hash it live.</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="font-mono text-resonance">2.</span>
+          <span>Adjust speed or pause at rounds 16, 32, 48, and 64 to read each stage.</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="font-mono text-resonance">3.</span>
+          <span>Compare the 1-bit twin on the right to watch ~50% of bits invert.</span>
+        </li>
+      </ol>
+
+      {/* Checkpoint halt notification */}
+      <AnimatePresence>
+        {haltedAt !== null && CHECKPOINTS[haltedAt] && (
+          <motion.div
+            key={`halt-${haltedAt}`}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            role="status"
+            aria-live="polite"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-resonance/50 bg-resonance/10 px-4 py-3 text-xs"
+          >
+            <div className="max-w-[66ch] space-y-0.5">
+              <p className="font-mono font-semibold text-resonance">{CHECKPOINTS[haltedAt]!.title}</p>
+              <p className="text-starlight/90">
+                {lens === "real-life" ? CHECKPOINTS[haltedAt]!.realLife : CHECKPOINTS[haltedAt]!.mathematics}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {haltedAt < 64 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHaltedAt(null);
+                    setPlaying(true);
+                  }}
+                  className="rounded-full bg-resonance px-3.5 py-1.5 text-xs font-medium text-void transition-transform hover:scale-[1.02]"
+                >
+                  Continue
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setHaltedAt(null)}
+                  className="rounded-full border border-hairline bg-void px-3 py-1 text-xs text-muted hover:text-starlight"
+                >
+                  Dismiss
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Live Input + Presets */}
       <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -151,8 +265,8 @@ export function CryptoAvalancheVisualiser() {
         </div>
       </div>
 
-      {/* Round scrubber + Measured truth telemetry */}
-      <div className="grid gap-4 rounded-xl border border-hairline bg-void/80 p-4 lg:grid-cols-[1fr_auto] lg:items-center">
+      {/* Round scrubber + Speed slider + Measured truth telemetry */}
+      <div className="grid gap-4 rounded-xl border border-hairline bg-void/80 p-4 lg:grid-cols-[1fr_180px_auto] lg:items-center">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between font-mono text-xs">
             <label htmlFor="sha-round" className="text-muted">
@@ -171,9 +285,31 @@ export function CryptoAvalancheVisualiser() {
             value={round}
             onChange={(e) => {
               setPlaying(false);
+              setHaltedAt(null);
               setRound(e.currentTarget.valueAsNumber);
             }}
             className="w-full accent-resonance"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between font-mono text-xs">
+            <label htmlFor="sha-speed" className="text-muted">
+              Speed
+            </label>
+            <output htmlFor="sha-speed" className="text-resonance">
+              {speed.toFixed(2)}×
+            </output>
+          </div>
+          <input
+            id="sha-speed"
+            type="range"
+            min={0.25}
+            max={3.0}
+            step={0.25}
+            value={speed}
+            onChange={(e) => setSpeed(e.currentTarget.valueAsNumber)}
+            className="w-full accent-neural"
           />
         </div>
 

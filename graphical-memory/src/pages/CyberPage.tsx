@@ -85,8 +85,8 @@ export function CyberPage() {
   }, [fullscreen]);
 
   return (
-    <div className="min-h-screen bg-void px-6 pt-20 pb-16 text-starlight">
-      <div className="mx-auto max-w-5xl space-y-8">
+    <div className="px-6 py-8 text-starlight sm:px-10 sm:py-10">
+      <div className="mx-auto w-full space-y-8">
         <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={SPRING} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-xs text-resonance">Cyber Observatory · Timing, Chaos & Defence</p>

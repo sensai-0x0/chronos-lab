@@ -1,20 +1,17 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { Link } from "wouter";
 import { LensToggle } from "../components/LensToggle";
 import { useLens } from "../context/LensContext";
-import { MEMORY_DIMENSIONS, VISION_TESTAMENT } from "../data/chronos-content";
-import { SEVEN_PRINCIPLES, WONDER_REFLECTIONS } from "../data/founding-content";
+import { VISION_TESTAMENT } from "../data/chronos-content";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
 
 export function VisionPage() {
   const { lens } = useLens();
-  const [selectedDimId, setSelectedDimId] = useState("systems-of-memory");
-  const selectedDim = MEMORY_DIMENSIONS.find((d) => d.id === selectedDimId) ?? MEMORY_DIMENSIONS[0]!;
 
   return (
-    <div className="min-h-screen bg-void px-6 pt-20 pb-16 text-starlight">
-      <article className="mx-auto max-w-[70ch] space-y-8">
+    <div className="px-6 py-8 text-starlight sm:px-8 sm:py-10">
+      <article className="mx-auto max-w-4xl space-y-8">
         <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={SPRING} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-xs text-resonance">vision/VISION.md</p>
@@ -112,81 +109,15 @@ export function VisionPage() {
           </AnimatePresence>
         </section>
 
-        <section className="space-y-4 border-t border-hairline pt-7">
-          <div className="space-y-1.5">
-            <p className="font-mono text-xs text-neural">Chronos Lab founding principles</p>
-            <h2 className="font-display text-xl font-semibold sm:text-2xl">Seven rules for honest instruments</h2>
-          </div>
-          <div className="grid gap-3">
-            {SEVEN_PRINCIPLES.map((p) => (
-              <div key={p.number} className="flex gap-3.5 rounded-xl border border-hairline bg-elevated p-4">
-                <span className="font-mono text-xs text-resonance">{p.number}</span>
-                <div>
-                  <h3 className="font-display text-sm font-semibold text-starlight">{p.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">{p.detail}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="space-y-4 border-t border-hairline pt-7">
-          <div className="space-y-1.5">
-            <p className="font-mono text-xs text-resonance">Wonder Gallery · Breathe in for four, out for six</p>
-            <h2 className="font-display text-xl font-semibold sm:text-2xl">Contemplative mathematics</h2>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {WONDER_REFLECTIONS.map((w) => (
-              <div key={w.title} className="flex flex-col justify-between rounded-xl border border-hairline bg-elevated p-4">
-                <div>
-                  <h3 className="font-display text-sm font-medium text-starlight">{w.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted">{w.phenomenon}</p>
-                </div>
-                <p className="mt-3 border-t border-hairline pt-2.5 text-xs italic text-resonance">
-                  &ldquo;{w.question}&rdquo;
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="space-y-4 border-t border-hairline pt-7">
-          <div className="space-y-1.5">
-            <h2 className="font-display text-xl font-semibold sm:text-2xl">The Memory Atlas (12 Dimensions)</h2>
-            <p className="text-sm leading-relaxed text-muted">
-              Through the passage of time, memory is never static. Explore the twelve research dimensions connecting
-              neuroscience, culture, and non-human systems.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {MEMORY_DIMENSIONS.map((dim) => {
-              const active = dim.id === selectedDim.id;
-              return (
-                <button
-                  key={dim.id}
-                  type="button"
-                  onClick={() => setSelectedDimId(dim.id)}
-                  className={`rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
-                    active
-                      ? "border-neural bg-neural/15 text-neural"
-                      : "border-hairline bg-elevated text-muted hover:text-starlight"
-                  }`}
-                >
-                  {dim.title}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="rounded-xl border border-hairline bg-elevated p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-display text-base font-medium text-starlight">{selectedDim.title}</h3>
-              <span className="font-mono text-xs text-resonance">{selectedDim.sources} sources</span>
-            </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">{selectedDim.focus}</p>
-          </div>
-        </section>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6 text-sm text-muted">
+          <span>Contemplative mathematics and the seven instrument rules live in Philosophy.</span>
+          <Link
+            href="/philosophy"
+            className="rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-medium text-starlight transition-colors hover:border-resonance"
+          >
+            Open Philosophy
+          </Link>
+        </div>
       </article>
     </div>
   );

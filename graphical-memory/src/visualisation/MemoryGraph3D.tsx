@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import ForceGraph3D, { type ForceGraphMethods, type LinkObject, type NodeObject } from "react-force-graph-3d";
 import { Vector2 } from "three";
 import type { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import type { CameraPose } from "../mathematics/camera-control";
+import { DEFAULT_LAB_CAMERA, type CameraPose } from "../mathematics/camera-control";
 import { linkCurvatureFor, linkRotationFor } from "../mathematics/derive";
 import { createCentralPull, createFlattenForce } from "../mathematics/forces";
 import { toViewModel, type ViewLink, type ViewNode } from "../memory/view-model";
@@ -26,7 +26,8 @@ const FOCUS_PARTICLES = 3;
 
 export interface CameraCommand {
   readonly id: number;
-  readonly pose: CameraPose;
+  readonly pose?: CameraPose;
+  readonly fitToScreen?: boolean;
 }
 
 export interface MemoryGraph3DProps extends MemoryViewProps {
@@ -76,11 +77,24 @@ export function MemoryGraph3D(props: MemoryGraph3DProps) {
     if (bloomRef.current) applyBloom(bloomRef.current, visuals);
   }, [visuals]);
 
-  // External camera control bank commands (zoom, pan, top-down, reset).
+  // Apply calibrated mid-range camera framing on initial mount.
+  useEffect(() => {
+    const fg = ref.current;
+    if (!fg) return;
+    fg.cameraPosition(DEFAULT_LAB_CAMERA.position, DEFAULT_LAB_CAMERA.lookAt, 0);
+  }, []);
+
+  // External camera control bank commands (zoom, pan, top-down, reset, fit-to-screen).
   useEffect(() => {
     const fg = ref.current;
     if (!fg || !cameraCommand) return;
-    fg.cameraPosition(cameraCommand.pose.position, cameraCommand.pose.lookAt, motion ? 420 : 0);
+    if (cameraCommand.fitToScreen) {
+      fg.zoomToFit(motion ? 480 : 0, 48);
+      return;
+    }
+    if (cameraCommand.pose) {
+      fg.cameraPosition(cameraCommand.pose.position, cameraCommand.pose.lookAt, motion ? 420 : 0);
+    }
   }, [cameraCommand, motion]);
 
   // Camera position feeds the 2D map's viewpoint marker.
