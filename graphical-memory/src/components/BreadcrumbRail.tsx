@@ -1,78 +1,112 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { useNavigationDepth } from "../context/NavigationContext";
 import { Tooltip } from "./Tooltip";
 
-const SPRING = { type: "spring", stiffness: 340, damping: 28 } as const;
+const SPRING = { type: "spring", stiffness: 360, damping: 28 } as const;
+
+const PAGE_DOTS = [
+  { href: "/", label: "Home" },
+  { href: "/lab", label: "Memory Lab" },
+  { href: "/journey", label: "300 Years" },
+  { href: "/visual-math", label: "Visual Math" },
+  { href: "/music", label: "Music" },
+  { href: "/cyber", label: "Cyber" },
+  { href: "/philosophy", label: "Philosophy" },
+  { href: "/vision", label: "Vision" },
+] as const;
 
 /**
- * Persistent left-edge breadcrumb depth rail.
- * Shows the numeric navigation depth (0..N) and current state label; clicking any ancestor moves up the tree.
+ * Minimalist left-edge breadcrumb navigation rendered as simple yellow dots.
+ * The active/pressed dot lights up with a warm gold glow; includes Home, all pages, and nested depth states.
  */
 export function BreadcrumbRail() {
-  const { trail } = useNavigationDepth();
-  if (trail.length === 0) return null;
+  const [location, navigate] = useLocation();
+  const { trail, setSubTrail, setFocusMode } = useNavigationDepth();
 
-  const current = trail[trail.length - 1]!;
+  // Nested sub-states beyond the route root (depth 2+)
+  const subStates = trail.slice(location === "/" ? 1 : 2);
 
   return (
     <motion.nav
       drag
       dragMomentum={false}
       dragElastic={0.08}
-      aria-label="Navigation depth breadcrumb"
-      className="fixed top-16 left-3 z-50 flex cursor-grab flex-col items-start gap-1.5 active:cursor-grabbing sm:top-1/2 sm:-translate-y-1/2"
+      aria-label="Page and depth breadcrumb dots"
+      className="fixed top-1/2 left-3 z-50 flex -translate-y-1/2 cursor-grab flex-col items-center gap-2.5 rounded-full border border-hairline/70 bg-elevated/55 px-2 py-3 backdrop-blur-md active:cursor-grabbing"
     >
-      <div className="rounded-2xl border border-hairline bg-elevated/90 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.6)] backdrop-blur-md">
-        <div className="mb-1 flex items-center justify-between gap-2 px-1.5 font-mono text-[10px] text-muted">
-          <span>Depth</span>
-          <span className="text-resonance">{current.depth}</span>
-        </div>
+      {/* Primary page dots (Home + all observatory views) */}
+      {PAGE_DOTS.map((page, idx) => {
+        const active =
+          location === page.href || (page.href !== "/" && location.startsWith(`${page.href}/`));
+        const hasSub = active && subStates.length > 0;
+        const lit = active && !hasSub;
 
-        <ol className="flex flex-col gap-1">
-          <AnimatePresence initial={false}>
-            {trail.map((node, index) => {
-              const isCurrent = index === trail.length - 1;
-              return (
-                <motion.li
-                  key={`${node.depth}-${node.id}`}
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -6 }}
-                  transition={SPRING}
+        return (
+          <Tooltip key={page.href} content={page.label} hint={idx === 0 ? "Root (Home)" : "Page"}>
+            <button
+              type="button"
+              onClick={() => {
+                setSubTrail([]);
+                setFocusMode(false);
+                navigate(page.href);
+              }}
+              aria-label={page.label}
+              aria-current={lit ? "page" : undefined}
+              className="group relative flex h-4 w-4 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resonance"
+            >
+              <motion.span
+                animate={{
+                  scale: lit ? 1.35 : active ? 1.1 : 1,
+                }}
+                transition={SPRING}
+                className={`block rounded-full transition-all ${
+                  lit
+                    ? "h-2.5 w-2.5 bg-resonance shadow-[0_0_12px_#E6A84C,0_0_4px_#E6A84C]"
+                    : active
+                      ? "h-2 w-2 bg-resonance/75"
+                      : "h-2 w-2 bg-resonance/30 group-hover:scale-125 group-hover:bg-resonance/80"
+                }`}
+              />
+            </button>
+          </Tooltip>
+        );
+      })}
+
+      {/* Nested depth dots for the active page (depth 2+) */}
+      {subStates.length > 0 && (
+        <>
+          <span className="h-px w-2.5 bg-resonance/30" aria-hidden="true" />
+          {subStates.map((node, index) => {
+            const isCurrent = index === subStates.length - 1;
+            return (
+              <Tooltip
+                key={`${node.depth}-${node.id}`}
+                content={node.label}
+                hint={`Depth ${node.depth}`}
+              >
+                <button
+                  type="button"
+                  onClick={() => node.onActivate?.()}
+                  aria-label={`${node.label} (depth ${node.depth})`}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className="group relative flex h-4 w-4 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resonance"
                 >
-                  <Tooltip
-                    content={isCurrent ? `Current state (depth ${node.depth})` : `Return up to ${node.label}`}
-                    hint={isCurrent ? "Active view" : `Depth ${node.depth}`}
-                  >
-                    <button
-                      type="button"
-                      disabled={isCurrent}
-                      onClick={() => node.onActivate?.()}
-                      aria-current={isCurrent ? "page" : undefined}
-                      className={`group flex w-full max-w-[168px] items-center gap-2 rounded-xl px-2 py-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
-                        isCurrent
-                          ? "cursor-default bg-resonance/15 text-starlight"
-                          : "text-muted hover:bg-void/60 hover:text-starlight"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-mono text-[10px] ${
-                          isCurrent
-                            ? "bg-resonance text-void font-semibold"
-                            : "border border-hairline bg-void text-muted group-hover:border-neural group-hover:text-neural"
-                        }`}
-                      >
-                        {node.depth}
-                      </span>
-                      <span className="truncate text-[11px] font-medium">{node.label}</span>
-                    </button>
-                  </Tooltip>
-                </motion.li>
-              );
-            })}
-          </AnimatePresence>
-        </ol>
-      </div>
+                  <motion.span
+                    animate={{ scale: isCurrent ? 1.35 : 1 }}
+                    transition={SPRING}
+                    className={`block rounded-full transition-all ${
+                      isCurrent
+                        ? "h-2.5 w-2.5 bg-resonance shadow-[0_0_12px_#E6A84C,0_0_4px_#E6A84C]"
+                        : "h-1.5 w-1.5 bg-resonance/45 group-hover:scale-125 group-hover:bg-resonance/85"
+                    }`}
+                  />
+                </button>
+              </Tooltip>
+            );
+          })}
+        </>
+      )}
     </motion.nav>
   );
 }
