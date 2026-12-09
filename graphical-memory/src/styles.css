@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/*
+ * Chronos Lab — Locked Design System Contract (Kinetic Blank Canvas)
+ * Calm nocturnal void (#05060A), neural cyan (#38BDF8), and gold (#E6A84C)
+ * reserved for measured truth and human highlights.
+ */
 :root {
   color-scheme: dark;
   --bg-void: #05060a;
@@ -36,6 +41,21 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Shared Design System surface primitives */
+.chronos-panel {
+  border-radius: 12px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(13, 16, 24, 0.88);
+  backdrop-filter: blur(10px);
+}
+
+.chronos-pill {
+  border-radius: 9999px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(13, 16, 24, 0.88);
+  backdrop-filter: blur(10px);
 }
 
 /* Lab & 2D/3D canvas integration */

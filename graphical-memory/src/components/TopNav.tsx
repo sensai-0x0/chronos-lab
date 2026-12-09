@@ -5,12 +5,13 @@ import { LensToggle } from "./LensToggle";
 import { Tooltip } from "./Tooltip";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home", tip: "Chronos Lab overview & living showcase" },
+  { href: "/", label: "Home", tip: "Chronos Lab overview & three regimes" },
   { href: "/lab", label: "Memory Lab", tip: "Interactive 2D/3D neural memory graph", hint: "BlendedView · Point-cloud brain" },
-  { href: "/journey", label: "Music over 300 years", tip: "Linear evolutionary timeline of music, 1738–2022", hint: "284 years · Ancestors & descendants" },
-  { href: "/visual-math", label: "Visual Math", tip: "Six interactive representations of temporal tensors" },
+  { href: "/journey", label: "300 Years", tip: "Music over 300 years (1738–2022)", hint: "Linear evolution · Ancestors & descendants" },
+  { href: "/visual-math", label: "Visual Math", tip: "Six lenses & Cadence Harmonograph", hint: "Live interactive canvases" },
   { href: "/music", label: "Music🎶", tip: "Ode to music & interactive sine-wave oscilloscope", hint: "110 Hz – 1760 Hz" },
-  { href: "/vision", label: "Vision", tip: "Testament, philosophy & Memory Atlas" },
+  { href: "/cyber", label: "Cyber", tip: "SHA-256 Avalanche, Adversarial Flatlands & Defender Islands", hint: "Timing & complex systems" },
+  { href: "/vision", label: "Vision", tip: "Founding principles, Wonder & Memory Atlas" },
 ] as const;
 
 export function TopNav() {
@@ -23,7 +24,6 @@ export function TopNav() {
   const [initialPeek, setInitialPeek] = useState(true);
   const peekTimer = useRef<number | null>(null);
 
-  // Brief initial peek on canvas routes, then auto-tuck until top-edge hover
   useEffect(() => {
     setInitialPeek(true);
     if (peekTimer.current) window.clearTimeout(peekTimer.current);
@@ -35,7 +35,6 @@ export function TopNav() {
     };
   }, [isCanvasRoute, location]);
 
-  // Track scroll on document pages so nav tucks on scroll and returns on hover or scroll-to-top
   useEffect(() => {
     const onScroll = () => setAtTop(window.scrollY < 40);
     onScroll();
@@ -43,7 +42,6 @@ export function TopNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Reveal when mouse approaches top 28px of viewport
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       if (e.clientY <= 28) setHovered(true);
@@ -56,7 +54,6 @@ export function TopNav() {
 
   return (
     <>
-      {/* Top-edge hover sensor + subtle pull-tab cue when tucked */}
       <div
         onMouseEnter={() => setHovered(true)}
         className="fixed top-0 right-0 left-0 z-40 flex h-5 justify-center"
@@ -119,7 +116,7 @@ export function TopNav() {
             })}
           </div>
 
-          <div className="hidden xl:block">
+          <div className="hidden lg:block">
             <LensToggle compact />
           </div>
         </nav>
