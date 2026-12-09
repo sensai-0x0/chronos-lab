@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 interface VisionOverlayProps {
   readonly open: boolean;
@@ -38,15 +38,48 @@ const VISION_FRAGMENTS = [
   },
 ] as const;
 
+type CyclePhase = 'constellation' | 'focus';
+
 /**
- * Full-screen Vision overlay showing the Vision artwork framed by broken-down floating boxes
- * over the raining 3D particle field.
+ * Full-screen Vision overlay: outer tags fade away as each quote disappears
+ * from the periphery and fades into the centre over the Vision artwork.
  */
 export function VisionOverlay({ open, onClose }: VisionOverlayProps) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [cyclePhase, setCyclePhase] = useState<CyclePhase>('focus');
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setActiveIdx(0);
+    setCyclePhase('focus');
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || paused) return;
+    const delayMs = cyclePhase === 'focus' ? 5200 : 1200;
+    const timer = window.setTimeout(() => {
+      if (cyclePhase === 'focus') {
+        setCyclePhase('constellation');
+      } else {
+        setActiveIdx((i) => (i + 1) % VISION_FRAGMENTS.length);
+        setCyclePhase('focus');
+      }
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [open, paused, cyclePhase]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') {
+        setActiveIdx((i) => (i + 1) % VISION_FRAGMENTS.length);
+        setCyclePhase('focus');
+      } else if (e.key === 'ArrowLeft') {
+        setActiveIdx((i) => (i - 1 + VISION_FRAGMENTS.length) % VISION_FRAGMENTS.length);
+        setCyclePhase('focus');
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -54,16 +87,26 @@ export function VisionOverlay({ open, onClose }: VisionOverlayProps) {
 
   if (!open) return null;
 
+  const focused = VISION_FRAGMENTS[activeIdx]!;
+  const isFocusing = cyclePhase === 'focus';
+
   return (
     <section className="vision-stage" aria-label="Chronos Lab Vision">
       <div className="vision-topbar">
         <span className="vision-badge">Chronos Lab · Vision</span>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          className="walkthrough-btn"
+        >
+          {paused ? 'Resume' : 'Pause'}
+        </button>
         <button type="button" onClick={onClose} className="walkthrough-btn primary">
           Return to Attractor (Esc)
         </button>
       </div>
 
-      <div className="vision-center-art">
+      <div className={`vision-center-art ${isFocusing ? 'is-dimmed' : ''}`}>
         <img
           src="/chronos-vision.png"
           alt="Father and daughter standing beneath luminous golden attractors and harmonic wave ribbons"
@@ -71,12 +114,55 @@ export function VisionOverlay({ open, onClose }: VisionOverlayProps) {
         />
       </div>
 
-      {VISION_FRAGMENTS.map((frag) => (
-        <article key={frag.title} className={`vision-float-box ${frag.pos}`}>
-          <h3>{frag.title}</h3>
-          <p>{frag.text}</p>
-        </article>
-      ))}
+      {/* Focused quote fading in at the centre */}
+      <article
+        key={focused.title}
+        className={`vision-center-quote ${isFocusing ? 'is-visible' : 'is-hidden'}`}
+        aria-live="polite"
+      >
+        <p className="vision-center-eyebrow">
+          {String(activeIdx + 1).padStart(2, '0')} / {String(VISION_FRAGMENTS.length).padStart(2, '0')} · {focused.title}
+        </p>
+        <blockquote className="vision-center-text">“{focused.text}”</blockquote>
+      </article>
+
+      {/* Peripheral tags: active quote disappears when focused; all other tags fade out */}
+      {VISION_FRAGMENTS.map((frag, idx) => {
+        const isSelf = idx === activeIdx;
+        const tagClass = isFocusing
+          ? isSelf
+            ? 'is-taken'
+            : 'is-faded'
+          : 'is-idle';
+        return (
+          <button
+            key={frag.title}
+            type="button"
+            onClick={() => {
+              setActiveIdx(idx);
+              setCyclePhase('focus');
+            }}
+            className={`vision-float-tag ${frag.pos} ${tagClass}`}
+          >
+            {frag.title}
+          </button>
+        );
+      })}
+
+      <div className="vision-dot-rail" aria-label="Vision quote selector">
+        {VISION_FRAGMENTS.map((frag, idx) => (
+          <button
+            key={frag.title}
+            type="button"
+            aria-label={`Focus quote: ${frag.title}`}
+            onClick={() => {
+              setActiveIdx(idx);
+              setCyclePhase('focus');
+            }}
+            className={`vision-dot ${idx === activeIdx ? 'is-active' : ''}`}
+          />
+        ))}
+      </div>
     </section>
   );
 }

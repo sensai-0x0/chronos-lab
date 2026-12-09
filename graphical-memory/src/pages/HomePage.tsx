@@ -5,6 +5,7 @@ import { Chronos4DModal } from "../components/Chronos4DModal";
 import { HomeAttractorStage, type AttractorKind } from "../components/HomeAttractorStage";
 import { HomeLensModal } from "../components/HomeLensModal";
 import { Tooltip } from "../components/Tooltip";
+import { VisionStageOverlay } from "../components/VisionStageOverlay";
 import { useLens } from "../context/LensContext";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
@@ -319,52 +320,8 @@ export function HomePage() {
         </aside>
       )}
 
-      {/* Full-screen Vision with broken-down floating boxes over raining particles */}
-      <AnimatePresence>
-        {visionStageOpen && (
-          <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none"
-            aria-label="Chronos Lab Vision"
-          >
-            <div className="pointer-events-auto fixed top-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#ffd43b]/35 bg-elevated/85 px-4 py-1.5 backdrop-blur-md">
-              <span className="font-mono text-[11px] text-[#ffd43b]">Chronos Lab · Vision</span>
-              <button
-                type="button"
-                onClick={() => setVisionStageOpen(false)}
-                className="rounded-full bg-[#ffd43b] px-3 py-1 text-[11px] font-semibold text-void"
-              >
-                Return to Attractor
-              </button>
-            </div>
-
-            <div className="pointer-events-auto w-[min(54vw,500px)] overflow-hidden rounded-2xl border border-[#ffd43b]/35 shadow-2xl">
-              <img
-                src="/chronos-vision.png"
-                alt="Father and daughter standing beneath luminous golden attractors"
-                className="block w-full"
-              />
-            </div>
-
-            {[
-              { cls: "top-20 left-16", title: "First-Person Life", text: "Technology must serve lived human experience, never replace it." },
-              { cls: "top-20 right-8", title: "Creativity & Presence", text: "Mathematics, neuroscience, music, and systems as instruments of beauty." },
-              { cls: "bottom-24 left-16", title: "Protect Our Earth", text: "Build honest tools worthy of the living planet we share." },
-              { cls: "bottom-24 right-8", title: "Peace and Love, World.", text: "Dance in the streets with open hearts and active souls." },
-            ].map((b) => (
-              <div
-                key={b.title}
-                className={`pointer-events-auto fixed hidden w-64 rounded-xl border border-hairline bg-elevated/85 p-3.5 backdrop-blur-md lg:block ${b.cls}`}
-              >
-                <h3 className="font-display text-xs font-semibold text-[#ffd43b]">{b.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-starlight/90">{b.text}</p>
-              </div>
-            ))}
-          </motion.section>
-        )}
-      </AnimatePresence>
+      {/* Full-screen Vision with choreographed central quote focus */}
+      <VisionStageOverlay open={visionStageOpen} onClose={() => setVisionStageOpen(false)} />
 
       {/* Top-left compact Art Controller */}
       <motion.aside
