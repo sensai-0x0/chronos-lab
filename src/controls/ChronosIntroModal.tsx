@@ -97,6 +97,17 @@ export function ChronosIntroModal({ open, onViewVision, onClose }: ChronosIntroM
         </button>
 
         <div className="chronos-script-header">
+          <p
+            style={{
+              margin: '0 0 8px',
+              fontSize: '15px',
+              letterSpacing: '0.01em',
+              color: '#f3f4f8',
+              opacity: 0.9,
+            }}
+          >
+            Bringing the magic back…
+          </p>
           <h2 id="chronos-def-title" className="chronos-script-word">
             chronos <span className="chronos-script-phonetic">/ˈkrɒnɒs/</span> <span className="chronos-script-pos">n.</span>
           </h2>

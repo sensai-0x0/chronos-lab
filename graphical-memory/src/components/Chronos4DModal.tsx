@@ -114,6 +114,9 @@ export function Chronos4DModal({ open, onViewVision, onClose }: Chronos4DModalPr
             </button>
 
             <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }} className="text-[#ffd43b]">
+              <p className="mb-1.5 text-base tracking-wide text-starlight/90">
+                Bringing the magic back…
+              </p>
               <h2 id="gm-chronos-def" className="text-3xl font-semibold">
                 chronos{" "}
                 <span className="font-mono text-xs not-italic opacity-75">/ˈkrɒnɒs/</span>{" "}
