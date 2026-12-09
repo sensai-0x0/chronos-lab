@@ -3,6 +3,7 @@ import { Route, Switch } from "wouter";
 import { TopNav } from "./components/TopNav";
 import { HomePage } from "./pages/HomePage";
 import { MemoryLabPage } from "./pages/MemoryLabPage";
+import { MotifJourneyPage } from "./pages/MotifJourneyPage";
 import { VisionPage } from "./pages/VisionPage";
 import { VisualMathPage } from "./pages/VisualMathPage";
 
@@ -14,6 +15,7 @@ export function App() {
         <Switch>
           <Route path="/" component={HomePage} />
           <Route path="/lab" component={MemoryLabPage} />
+          <Route path="/journey/:nodeId?" component={MotifJourneyPage} />
           <Route path="/visual-math" component={VisualMathPage} />
           <Route path="/vision" component={VisionPage} />
           <Route component={HomePage} />

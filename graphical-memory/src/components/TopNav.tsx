@@ -5,6 +5,7 @@ import { Tooltip } from "./Tooltip";
 const NAV_ITEMS = [
   { href: "/", label: "Home", tip: "Chronos Lab overview & living showcase" },
   { href: "/lab", label: "Memory Lab", tip: "Interactive 2D/3D memory graph", hint: "BlendedView" },
+  { href: "/journey", label: "Journey", tip: "Music motif journey through fringe era-shifters, 1738 to now", hint: "4 layers · 9 transformations" },
   { href: "/visual-math", label: "Visual Math", tip: "Six representations of temporal tensors" },
   { href: "/vision", label: "Vision", tip: "Testament, philosophy & Memory Atlas" },
 ] as const;
@@ -28,7 +29,7 @@ export function TopNav() {
 
         <div className="flex items-center gap-1" role="list">
           {NAV_ITEMS.map((item) => {
-            const active = location === item.href;
+            const active = location === item.href || (item.href !== "/" && location.startsWith(`${item.href}/`));
             return (
               <Tooltip key={item.href} content={item.tip} hint={"hint" in item ? item.hint : undefined}>
                 <Link
