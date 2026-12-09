@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && bun install --cwd graphical-memory && bun run --cwd graphical-memory build && rm -rf dist && cp -R graphical-memory/dist dist && cp public/_redirects dist/_redirects",
+    "build": "tsc --noEmit && bun install --cwd graphical-memory && bun run --cwd graphical-memory build && rm -rf dist && cp -R graphical-memory/dist dist",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
