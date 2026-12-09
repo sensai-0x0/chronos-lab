@@ -536,7 +536,7 @@ export function MemoryLabPage() {
           drag
           dragMomentum={false}
           dragElastic={0.08}
-          className="fixed bottom-3 left-3 z-40 flex max-w-[calc(100vw-2rem)] cursor-grab flex-col items-start gap-2 active:cursor-grabbing"
+          className="fixed bottom-16 left-3 z-40 flex max-w-[calc(100vw-2rem)] cursor-grab flex-col items-start gap-2 active:cursor-grabbing"
         >
         {/* Active State Guided Caption */}
         <AnimatePresence mode="wait">

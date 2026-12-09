@@ -49,7 +49,7 @@ export function EaselSheet({ title, children }: EaselSheetProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 36, scale: 0.94 }}
             transition={SPRING}
-            className={`relative z-10 mx-auto my-14 transition-[width,max-width] duration-300 ${
+            className={`relative z-10 mx-auto mt-8 mb-24 transition-[width,max-width] duration-300 ${
               expanded ? "w-[96vw] max-w-none" : "w-[92vw] max-w-[1480px]"
             }`}
           >
