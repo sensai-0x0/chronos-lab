@@ -5,3 +5,4 @@ dist/
 !.env.example
 .DS_Store
 .private/
+**/Sensai Cyber 2027.pdf
