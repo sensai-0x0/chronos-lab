@@ -1,0 +1,806 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Adversarial Flatlands</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: a hydrographic chart. Memory is the seabed, surprise is the weather,
+   adversarial flows are currents. Chart on the left, the three tensors on the right. */
+:root {
+  --ink: #0b1622;        /* chart ground */
+  --ink-2: #12212f;      /* raised panels */
+  --rule: #23384b;       /* grid and hairlines */
+  --fog: #8fa6b8;        /* secondary text */
+  --paper: #dfe8ee;      /* primary text */
+  --tide: #6fd0d6;       /* benign / remembered */
+  --rust: #e0a050;       /* legacy estate */
+  --storm: #ff4f7a;      /* adversarial surprise */
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--ink); color: var(--paper); }
+body { font-family: var(--body); font-size: 14px; line-height: 1.5; }
+.wrap {
+  max-width: 1440px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+  display: grid; gap: 18px;
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--storm); }
+.sub { color: var(--fog); max-width: 68ch; margin: 4px 0 0; }
+.clock { font-family: var(--mono); font-size: 13px; color: var(--fog); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clock b { color: var(--paper); font-weight: 500; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+@media (max-width: 980px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.chart { position: relative; min-width: 0; perspective: 900px; perspective-origin: 50% 50%; }
+.plane { border: 1px solid var(--rule); background: var(--ink); transform-origin: 50% 50%; will-change: transform; }
+.chart canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+#flares { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; }
+.legend { position: absolute; left: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--mono); font-size: 11px; color: var(--fog); pointer-events: none; }
+.legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--ink-2); border: 1px solid var(--rule); padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; min-width: 180px; color: var(--paper); }
+.tip .k { color: var(--fog); }
+aside { display: grid; gap: 14px; min-width: 0; }
+.panel { background: var(--ink-2); border: 1px solid var(--rule); padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.panel h2 { font-family: var(--display); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fog); margin: 0; }
+.tensors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tensor { display: grid; gap: 4px; min-width: 0; }
+.tensor canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--rule); max-width: 100%; }
+.tensor .lbl { font-family: var(--mono); font-size: 11px; color: var(--fog); }
+.tensor .lbl b { color: var(--paper); font-weight: 500; }
+.loops { display: grid; gap: 8px; }
+.loop { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 12.5px; color: var(--fog); }
+.loop .n { font-family: var(--mono); color: var(--paper); }
+.loop b { color: var(--paper); font-weight: 500; }
+.spark { width: 100%; height: 64px; display: block; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.metric { display: grid; gap: 2px; }
+.metric .v { font-size: 18px; color: var(--paper); }
+.metric .k { font-size: 10.5px; color: var(--fog); letter-spacing: 0.04em; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+button, input[type="text"] { font-family: var(--mono); font-size: 12px; color: var(--paper); background: var(--ink); border: 1px solid var(--rule); padding: 6px 10px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--fog); }
+button[aria-pressed="true"] { border-color: var(--tide); color: var(--tide); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--tide); outline-offset: 2px; }
+input[type="text"] { width: 9ch; }
+label { font-family: var(--mono); font-size: 12px; color: var(--fog); display: inline-flex; gap: 8px; align-items: center; }
+input[type="range"] { accent-color: var(--storm); width: 120px; }
+.log { font-family: var(--mono); font-size: 11.5px; display: grid; gap: 3px; max-height: 170px; overflow-y: auto; color: var(--fog); font-variant-numeric: tabular-nums; }
+.log .row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; }
+.log .t { color: var(--rule); color: #5d7488; }
+.log .adv { color: var(--storm); }
+.log .mem { color: var(--tide); }
+.note { font-size: 12px; color: var(--fog); max-width: 72ch; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Adversarial <span>Flatlands</span></h1>
+      <p class="sub">A flat chart of simulated network traffic. Each tick is a rank-2 tensor of flows between 40 hosts. What the system remembers becomes the seabed; what it cannot explain becomes weather, and attackers working the legacy estate show up as currents.</p>
+    </div>
+    <div class="clock" aria-live="off">sim time <b id="clock">T+00:00</b> · tick <b id="tick">0</b> · seed <b id="seedLbl">—</b></div>
+  </header>
+
+  <div class="controls" role="group" aria-label="Simulation controls">
+    <button id="play" aria-pressed="true">Pause</button>
+    <label for="seed">seed <input id="seed" type="text" value="1947" inputmode="numeric" aria-label="Random seed"></label>
+    <button id="reroll">New landscape</button>
+    <label for="pressure">adversary pressure <input id="pressure" type="range" min="0" max="100" value="55"></label>
+    <button id="gate" aria-pressed="true" title="When on, the baseline only learns from calm traffic">Gated learning: on</button>
+    <button id="layerFlow" aria-pressed="true">Currents</button>
+    <button id="layerContour" aria-pressed="true">Pressure lines</button>
+    <button id="layerEdges" aria-pressed="false">Flow lines</button>
+    <button id="layerFlares" aria-pressed="true">Flares</button>
+    <label for="tilt">tilt <input id="tilt" type="range" min="0" max="62" value="0"></label>
+    <button id="tiltBtn">Lay it down</button>
+  </div>
+
+  <div class="stage">
+    <div class="chart" id="chartWrap">
+      <div class="plane" id="plane"><canvas id="chart" width="1200" height="760" aria-label="Landscape of simulated network traffic. Hosts are points; surprise appears as contour lines and fast-moving currents."></canvas></div>
+      <div class="legend">
+        <span><i style="background:var(--tide)"></i>remembered routine</span>
+        <span><i style="background:var(--rust)"></i>legacy host</span>
+        <span><i style="background:var(--storm)"></i>unexplained flow</span>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+
+    <aside>
+      <section class="panel" aria-labelledby="tensH">
+        <h2 id="tensH">The three tensors, this tick</h2>
+        <div class="tensors">
+          <div class="tensor"><canvas id="mF" width="40" height="40"></canvas><div class="lbl"><b>F</b> signal</div></div>
+          <div class="tensor"><canvas id="mM" width="40" height="40"></canvas><div class="lbl"><b>M</b> memory</div></div>
+          <div class="tensor"><canvas id="mR" width="40" height="40"></canvas><div class="lbl"><b>R</b> meaning gap</div></div>
+        </div>
+        <p class="note">Rows are sources, columns destinations, sorted external → cloud → core → legacy. R = F − M, positive part only: traffic the memory cannot account for.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="loopH">
+        <h2 id="loopH">Three loops</h2>
+        <div class="loops">
+          <div class="loop"><span class="n">1</span><span><b>Signal</b> · fast average of each tick's flows (α 0.35). What is happening now.</span></div>
+          <div class="loop"><span class="n">2</span><span><b>Baseline</b> · slow average (α 0.02). Learns only from calm ticks when gating is on, so attackers can't teach it their traffic.</span></div>
+          <div class="loop"><span class="n">3</span><span><b>Memory</b> · the baseline compressed to rank 3 every 30 ticks. Stored routines are what the traffic means; what doesn't fit is the gap.</span></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="metH">
+        <h2 id="metH">Shape of the moment</h2>
+        <div class="metrics">
+          <div class="metric"><span class="v" id="vNov">0.00</span><span class="k">GAP SHARE</span></div>
+          <div class="metric"><span class="v" id="vRank">0.00</span><span class="k">σ₁ SHARE OF F</span></div>
+          <div class="metric"><span class="v" id="vLeg">0.00</span><span class="k">LEGACY HEAT</span></div>
+        </div>
+        <canvas class="spark" id="spark" width="600" height="128" aria-label="Gap share over the last 300 ticks"></canvas>
+      </section>
+
+      <section class="panel" aria-labelledby="logH">
+        <h2 id="logH">Ground truth (simulation)</h2>
+        <div class="log" id="log" aria-live="polite"></div>
+      </section>
+    </aside>
+  </div>
+
+  <p class="note">Flares: every flow the memory can't explain rises off the chart as an arch in z, its height set by the gap. On the flat chart the z axis points at you, so the arches swell out of the page and over it; tilt the chart down and the same arches stand up over a floor. Move the pointer over the chart to stir the currents.</p>
+  <p class="note">Everything here is synthetic, generated from the seed. Hosts and campaigns are invented. The campaign log shows the simulator's ground truth, so you can compare what the memory notices against what actually happened.</p>
+</div>
+<canvas id="flares" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- seeded random ----------
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- constants ----------
+const N = 40;
+const ZONES = [
+  { key: "external", count: 6,  box: [0.03, 0.12, 0.16, 0.88], label: "OPEN WATER · external" },
+  { key: "cloud",    count: 6,  box: [0.68, 0.06, 0.97, 0.30], label: "CLOUD SHELF" },
+  { key: "core",     count: 16, box: [0.28, 0.10, 0.64, 0.56], label: "CORE · modern estate" },
+  { key: "legacy",   count: 12, box: [0.30, 0.64, 0.95, 0.94], label: "THE OLD QUARTER · legacy" },
+];
+const LEGACY_NAMES = ["smb1-files", "win7-hmi-a", "win7-hmi-b", "telnet-gw", "plc-bridge", "xp-lab-pc",
+  "java6-erp", "vpn-2014", "ftp-scan", "nt4-archive", "snmpv1-sw", "rdp-jump"];
+const CORE_NAMES = ["auth-dc", "mail", "files", "wiki", "ci", "db-pri", "db-rep", "proxy",
+  "ws-01", "ws-02", "ws-03", "ws-04", "ws-05", "ws-06", "ws-07", "ws-08"];
+const CLOUD_NAMES = ["saas-crm", "obj-store", "idp", "backup", "cdn", "logs"];
+const EXT_NAMES = ["isp-edge", "partner", "update-cdn", "unknown-a", "unknown-b", "unknown-c"];
+const ALPHA_SIGNAL = 0.35, ALPHA_BASE = 0.02, RANK = 3, MEMORY_EVERY = 30;
+const GW = 96, GH = 60, PARTICLES = 2600, HISTORY = 300, TICK_MS = 140, MINUTES_PER_TICK = 2;
+
+// ---------- state ----------
+let S = null;
+let playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let gated = true;
+const layers = { flow: true, contour: true, edges: false, flares: true };
+let hover = -1, pinned = -1;
+let tiltDeg = 0, tiltTarget = 0;
+const stir = { x: -1, y: -1, on: false };
+const PERSPECTIVE = 900;
+
+function buildWorld(seed) {
+  const rng = mulberry32(seed);
+  const hosts = [];
+  const names = { external: EXT_NAMES, cloud: CLOUD_NAMES, core: CORE_NAMES, legacy: LEGACY_NAMES };
+  for (const z of ZONES) {
+    const [x0, y0, x1, y1] = z.box;
+    for (let k = 0; k < z.count; k++) {
+      hosts.push({
+        name: names[z.key][k], zone: z.key,
+        x: x0 + (x1 - x0) * (0.08 + 0.84 * rng()),
+        y: y0 + (y1 - y0) * (0.08 + 0.84 * rng()),
+        heat: 0,
+      });
+    }
+  }
+  const idx = (zone) => hosts.map((h, i) => (h.zone === zone ? i : -1)).filter((i) => i >= 0);
+  const Z = { external: idx("external"), cloud: idx("cloud"), core: idx("core"), legacy: idx("legacy") };
+  const adversaries = Z.external.slice(3); // unknown-a..c
+
+  // Benign routines: each is an outer product u vᵀ (a rank-1 habit) with its own rhythm.
+  const routine = (src, dst, scale) => {
+    const u = new Float32Array(N), v = new Float32Array(N);
+    src.forEach((i) => (u[i] = 0.5 + rng())); dst.forEach((j) => (v[j] = 0.5 + rng()));
+    return { u, v, scale, phase: rng() * Math.PI * 2, period: 120 + rng() * 200 };
+  };
+  const ws = Z.core.slice(8), svc = Z.core.slice(0, 8);
+  const routines = [
+    routine(ws, svc, 2.2),                                      // staff use services
+    routine(svc, Z.cloud, 1.4),                                 // services sync to the cloud
+    routine(Z.legacy.slice(0, 6), Z.legacy.slice(3, 9), 1.1),   // HMIs poll the PLC bridge
+    routine([Z.external[0], Z.external[2]], [svc[7], ...Z.legacy.slice(6, 8)], 0.8), // updates in
+  ];
+  return {
+    seed, rng, hosts, Z, adversaries, routines, tick: 0,
+    T: new Float32Array(N * N), F: new Float32Array(N * N), B: new Float32Array(N * N),
+    M: new Float32Array(N * N), R: new Float32Array(N * N),
+    campaigns: [], compromised: new Set(), history: [], log: [],
+    vx: new Float32Array(GW * GH), vy: new Float32Array(GW * GH), phi: new Float32Array(GW * GH),
+    mem: new Float32Array(GW * GH),
+    particles: Array.from({ length: PARTICLES }, () => ({ x: rng(), y: rng(), age: Math.floor(rng() * 80) })),
+    metrics: { gap: 0, s1: 0, legacy: 0 },
+  };
+}
+
+// ---------- the simulation: one rank-2 tensor per tick ----------
+const CAMPAIGNS = {
+  scan:    { label: "scans the old quarter",       dur: [18, 30] },
+  exploit: { label: "exploits",                    dur: [8, 14] },
+  lateral: { label: "moves laterally from",        dur: [16, 28] },
+  beacon:  { label: "beacons out from",            dur: [50, 90] },
+  exfil:   { label: "drains data from",            dur: [10, 18] },
+};
+function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+function logLine(kind, text) {
+  S.log.unshift({ t: clockText(S.tick), kind, text });
+  if (S.log.length > 40) S.log.length = 40;
+  renderLog();
+}
+
+function maybeStartCampaign(pressure) {
+  const { rng, Z, adversaries } = S;
+  if (S.campaigns.length >= 3 || rng() > pressure * 0.035) return;
+  const comp = [...S.compromised];
+  let type;
+  if (comp.length === 0) type = rng() < 0.6 ? "scan" : "exploit";
+  else type = pick(rng, ["scan", "exploit", "lateral", "beacon", "exfil", "lateral"]);
+  const spec = CAMPAIGNS[type];
+  const adv = pick(rng, adversaries);
+  const target = type === "scan" || type === "exploit" ? pick(rng, Z.legacy) : pick(rng, comp);
+  const dur = Math.round(spec.dur[0] + rng() * (spec.dur[1] - spec.dur[0]));
+  const c = { type, adv, target, left: dur, dur, cursor: 0, hops: [] };
+  if (type === "lateral") c.hops = Z.legacy.filter((j) => j !== target).sort(() => rng() - 0.5).slice(0, 3).concat(pick(rng, Z.core.slice(0, 2)));
+  S.campaigns.push(c);
+  const who = S.hosts[adv].name, tgt = S.hosts[target].name;
+  const text = type === "scan" ? `${who} ${spec.label}` : type === "exploit" ? `${who} ${spec.label} ${tgt}` : `${who} ${spec.label} ${tgt}`;
+  logLine("adv", text);
+}
+
+function stepTensor(pressure) {
+  const { T, rng, routines, Z } = S;
+  T.fill(0);
+  const t = S.tick;
+  for (const r of routines) {
+    const w = r.scale * (0.55 + 0.45 * Math.sin((2 * Math.PI * t) / r.period + r.phase));
+    for (let i = 0; i < N; i++) {
+      if (!r.u[i]) continue;
+      for (let j = 0; j < N; j++) if (r.v[j] && i !== j) T[i * N + j] += w * r.u[i] * r.v[j] * (0.7 + 0.6 * rng());
+    }
+  }
+  // background chatter: sparse and small
+  for (let k = 0; k < 30; k++) { const i = Math.floor(rng() * N), j = Math.floor(rng() * N); if (i !== j) T[i * N + j] += 0.3 * rng(); }
+
+  maybeStartCampaign(pressure);
+  for (const c of S.campaigns) {
+    const p = 1 - c.left / c.dur;
+    switch (c.type) {
+      case "scan": {   // sweep: one legacy host after another
+        const j = Z.legacy[Math.floor(p * Z.legacy.length) % Z.legacy.length];
+        T[c.adv * N + j] += 2.6; T[j * N + c.adv] += 0.4;
+        break;
+      }
+      case "exploit":
+        T[c.adv * N + c.target] += 3.4; T[c.target * N + c.adv] += 1.2;
+        if (c.left === 1 && !S.compromised.has(c.target)) { S.compromised.add(c.target); logLine("adv", `${S.hosts[c.target].name} is compromised`); }
+        break;
+      case "lateral": {
+        const h = Math.min(c.hops.length - 1, Math.floor(p * c.hops.length));
+        const from = h === 0 ? c.target : c.hops[h - 1];
+        T[from * N + c.hops[h]] += 3.0;
+        if (c.left === 1) c.hops.forEach((j) => S.compromised.add(j));
+        break;
+      }
+      case "beacon":
+        if (t % 7 === 0) T[c.target * N + c.adv] += 2.4;
+        break;
+      case "exfil":
+        T[c.target * N + c.adv] += 4.2 * (0.6 + 0.4 * Math.sin(p * Math.PI));
+        break;
+    }
+    c.left--;
+  }
+  S.campaigns = S.campaigns.filter((c) => c.left > 0);
+}
+
+// ---------- the three loops ----------
+function topK(B, k) {
+  // Truncated SVD by power iteration with deflation: M = Σ σ u vᵀ
+  const A = Float32Array.from(B), M = new Float32Array(N * N), rng = mulberry32(S.seed ^ S.tick);
+  const sig = [];
+  for (let r = 0; r < k; r++) {
+    let v = Float32Array.from({ length: N }, () => rng() - 0.5), u = new Float32Array(N);
+    let sigma = 0;
+    for (let it = 0; it < 24; it++) {
+      u.fill(0);
+      for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < N; j++) s += A[i * N + j] * v[j]; u[i] = s; }
+      sigma = Math.hypot(...u) || 1e-9; for (let i = 0; i < N; i++) u[i] /= sigma;
+      v.fill(0);
+      for (let j = 0; j < N; j++) { let s = 0; for (let i = 0; i < N; i++) s += A[i * N + j] * u[i]; v[j] = s; }
+      const nv = Math.hypot(...v) || 1e-9; for (let j = 0; j < N; j++) v[j] /= nv;
+    }
+    sig.push(sigma);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const d = sigma * u[i] * v[j]; M[i * N + j] += d; A[i * N + j] -= d; }
+  }
+  return { M, sig };
+}
+
+function stepLoops() {
+  const { T, F, B, R } = S;
+  let calm = true;
+  // Loop 1: signal
+  for (let k = 0; k < N * N; k++) F[k] += ALPHA_SIGNAL * (T[k] - F[k]);
+  // Loop 2: baseline, gated on the current gap so attack traffic doesn't become "normal"
+  if (gated && S.metrics.gap > 0.22) calm = false;
+  if (calm || S.tick < 40) for (let k = 0; k < N * N; k++) B[k] += ALPHA_BASE * (T[k] - B[k]);
+  // Loop 3: memory consolidation
+  if (S.tick % MEMORY_EVERY === 0 || S.tick < 3) {
+    const { M } = topK(B, RANK);
+    for (let k = 0; k < N * N; k++) S.M[k] = Math.max(0, M[k]);
+    if (S.tick > 0 && S.tick % (MEMORY_EVERY * 4) === 0) logLine("mem", `memory consolidated (rank ${RANK})${gated ? "" : ", learning ungated"}`);
+  }
+  // Meaning gap
+  let fN = 0, rN = 0;
+  for (let k = 0; k < N * N; k++) { const g = Math.max(0, F[k] - S.M[k] * 1.15 - 0.15); R[k] = g; fN += F[k] * F[k]; rN += g * g; }
+  const { sig } = topK(F, 1);
+  const gap = Math.sqrt(rN / (fN || 1e-9));
+  const s1 = (sig[0] * sig[0]) / (fN || 1e-9);
+  // per-host heat: in + out gap
+  let legacyHeat = 0;
+  for (let i = 0; i < N; i++) {
+    let h = 0; for (let j = 0; j < N; j++) h += R[i * N + j] + R[j * N + i];
+    S.hosts[i].heat += 0.3 * (h - S.hosts[i].heat);
+    if (S.hosts[i].zone === "legacy") legacyHeat += S.hosts[i].heat;
+  }
+  S.metrics = { gap, s1: Math.min(1, s1), legacy: legacyHeat / 12 };
+  S.history.push(gap); if (S.history.length > HISTORY) S.history.shift();
+}
+
+// ---------- fields on the flat landscape ----------
+function computeFields() {
+  const { vx, vy, phi, mem, hosts, F, R } = S;
+  vx.fill(0); vy.fill(0); phi.fill(0); mem.fill(0);
+  // strongest flows become currents; gap flows run faster and swirl
+  const edges = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const f = F[i * N + j]; if (f > 0.35) edges.push([i, j, f, R[i * N + j]]); }
+  edges.sort((a, b) => b[2] + 3 * b[3] - (a[2] + 3 * a[3]));
+  const top = edges.slice(0, 70);
+  const aspect = GW / GH, sig2 = 0.0016;
+  const loads = new Float32Array(N);
+  for (let h = 0; h < N; h++) { let l = 0; for (let j = 0; j < N; j++) l += S.M[h * N + j] + S.M[j * N + h]; loads[h] = l; }
+  for (let gy = 0; gy < GH; gy++) {
+    const y = (gy + 0.5) / GH;
+    for (let gx = 0; gx < GW; gx++) {
+      const x = (gx + 0.5) / GW, c = gy * GW + gx;
+      let ax = 0, ay = 0;
+      for (const [i, j, f, g] of top) {
+        const a = hosts[i], b = hosts[j];
+        const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1e-6;
+        let t = ((x - a.x) * dx + (y - a.y) * dy) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = a.x + t * dx - x, py = a.y + t * dy - y, d2 = px * px + py * py;
+        if (d2 > 0.02) continue;
+        const w = (f * 0.25 + g * 1.6) * Math.exp(-d2 / sig2), L = Math.sqrt(L2);
+        ax += (dx / L) * w; ay += (dy / L) * w;
+      }
+      let p = 0, m = 0;
+      for (let h = 0; h < N; h++) {
+        const H = hosts[h], dx = (x - H.x) * aspect, dy = y - H.y, d2 = dx * dx + dy * dy;
+        const k = Math.exp(-d2 / 0.006);
+        p += H.heat * k;
+        if (H.heat > 0.4) { const sw = H.heat * 0.06 * Math.exp(-d2 / 0.004); ax += -dy * sw * 6; ay += dx * sw * 6; } // vortex
+        m += loads[h] * Math.exp(-d2 / 0.012);
+      }
+      vx[c] = ax; vy[c] = ay; phi[c] = p; mem[c] = m;
+    }
+  }
+}
+
+function sampleV(x, y) {
+  const gx = Math.min(GW - 1.001, Math.max(0, x * GW - 0.5)), gy = Math.min(GH - 1.001, Math.max(0, y * GH - 0.5));
+  const x0 = gx | 0, y0 = gy | 0, fx = gx - x0, fy = gy - y0, c = y0 * GW + x0;
+  const lerp = (A) => (A[c] * (1 - fx) + A[c + 1] * fx) * (1 - fy) + (A[c + GW] * (1 - fx) + A[c + GW + 1] * fx) * fy;
+  let vx = lerp(S.vx), vy = lerp(S.vy);
+  if (stir.on) { // the viewer's hand in the water: a vortex around the pointer
+    const dx = (x - stir.x) * (GW / GH), dy = y - stir.y, k = Math.exp(-(dx * dx + dy * dy) / 0.004) * 3;
+    vx += -dy * k * 8; vy += dx * k * 8;
+  }
+  return [vx, vy, lerp(S.phi)];
+}
+
+// ---------- 2D ⇄ 3D: the same projection the browser applies to the tilted chart ----------
+// Local point (X, Y) relative to the plane's centre, lifted Z px toward the viewer, then
+// rotateX(θ) and perspective P. Matches CSS `perspective` on .chart and rotateX on .plane.
+function project(rect, X, Y, Z) {
+  // Below 35° the lift leans toward the top of the page so arches rise rather than only
+  // swelling at the viewer; from 35° on, Z is the plane's true normal.
+  const t = (tiltDeg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+  const tz = Math.max(t, (35 * Math.PI) / 180);
+  const y1 = Y * c - Z * Math.sin(tz), z1 = Math.min(PERSPECTIVE * 0.86, Y * s + Z * Math.cos(tz));
+  const k = PERSPECTIVE / (PERSPECTIVE - z1);
+  return [rect.left + rect.width / 2 + X * k, rect.top + rect.height / 2 + y1 * k, k];
+}
+function unproject(rect, sx, sy) { // screen → plane-normalised (inverse for Z = 0)
+  const t = (tiltDeg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+  const ux = sx - (rect.left + rect.width / 2), uy = sy - (rect.top + rect.height / 2);
+  const Y = (uy * PERSPECTIVE) / (PERSPECTIVE * c + uy * s);
+  const X = (ux * (PERSPECTIVE - Y * s)) / PERSPECTIVE;
+  return [X / W + 0.5, Y / H + 0.5];
+}
+
+// ---------- flares: gap flows rising in z ----------
+const flareC = document.getElementById("flares"), fctx = flareC.getContext("2d");
+const flares = new Map(); // key i*N+j → { i, j, born, level, dying }
+function sizeFlares() {
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  flareC.width = innerWidth * d; flareC.height = innerHeight * d; fctx.setTransform(d, 0, 0, d, 0, 0);
+}
+function updateFlares(now) {
+  const cand = [];
+  for (let k = 0; k < N * N; k++) if (S.R[k] > 0.35) cand.push(k);
+  cand.sort((a, b) => S.R[b] - S.R[a]);
+  const live = new Set(cand.slice(0, 14));
+  for (const k of live) {
+    const f = flares.get(k);
+    if (!f) flares.set(k, { i: Math.floor(k / N), j: k % N, born: now, level: 0, dying: 0 });
+    else f.dying = 0;
+  }
+  for (const [k, f] of flares) {
+    const target = live.has(k) ? S.R[k] : 0;
+    f.level += 0.08 * (target - f.level);
+    if (!live.has(k)) { f.dying = f.dying || now; if (now - f.dying > 1600) flares.delete(k); }
+  }
+}
+function drawFlares(now) {
+  fctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!layers.flares || !S) return;
+  const rect = chartWrap.getBoundingClientRect(); // untransformed box the plane is tilted inside
+  const sel = pinned >= 0 ? pinned : hover;
+  fctx.globalCompositeOperation = "lighter";
+  const t = now / 1000;
+  for (const f of flares.values()) {
+    const a = S.hosts[f.i], b = S.hosts[f.j];
+    const ax = (a.x - 0.5) * W, ay = (a.y - 0.5) * H, bx = (b.x - 0.5) * W, by = (b.y - 0.5) * H;
+    const dist = Math.hypot(bx - ax, by - ay);
+    const grow = Math.min(1, (now - f.born) / 900);                          // launch from the source
+    const fade = f.dying ? Math.max(0, 1 - (now - f.dying) / 1600) : 1;
+    const peak = (90 + Math.min(4, f.level) * 120 + dist * 0.55) * (0.6 + 0.4 * fade);
+    const dim = sel >= 0 && f.i !== sel && f.j !== sel ? 0.25 : 1;
+    const alpha = fade * dim;
+    if (alpha < 0.02) continue;
+    const steps = 48, upto = Math.max(2, Math.round(steps * grow));
+    for (let strand = 0; strand < 4; strand++) {
+      const pts = [];
+      for (let n = 0; n <= upto; n++) {
+        const s = n / steps;
+        const wob = Math.sin(s * 18 + t * 3 + strand * 1.7) * 6 * Math.sin(Math.PI * s);
+        const z = peak * Math.sin(Math.PI * s) * (1 + 0.05 * strand) + wob;
+        const lx = ax + (bx - ax) * s - ((by - ay) / (dist || 1)) * wob * 0.6;
+        const ly = ay + (by - ay) * s + ((bx - ax) / (dist || 1)) * wob * 0.6;
+        pts.push(project(rect, lx, ly, z));
+      }
+      for (const [w, a2] of [[7, 0.05], [1.4, 0.55]]) {
+        fctx.lineWidth = w * (strand === 0 ? 1.2 : 0.7);
+        fctx.beginPath();
+        pts.forEach(([x, y], n) => (n ? fctx.lineTo(x, y) : fctx.moveTo(x, y)));
+        const g = fctx.createLinearGradient(pts[0][0], pts[0][1], pts[pts.length - 1][0], pts[pts.length - 1][1]);
+        g.addColorStop(0, `rgba(${RUST},${a2 * alpha})`);
+        g.addColorStop(0.5, `rgba(255,${190 - Math.min(120, f.level * 40)},${170},${a2 * alpha * 1.2})`);
+        g.addColorStop(1, `rgba(${STORM},${a2 * alpha})`);
+        fctx.strokeStyle = g; fctx.stroke();
+      }
+    }
+    // plasma beads riding the arch, and the footpoints burning on the chart
+    for (let q = 0; q < 5; q++) {
+      const s = (t * 0.45 + q / 5) % 1; if (s > grow) continue;
+      const [x, y, k] = project(rect, ax + (bx - ax) * s, ay + (by - ay) * s, peak * Math.sin(Math.PI * s));
+      fctx.fillStyle = `rgba(255,235,240,${0.8 * alpha})`; fctx.beginPath(); fctx.arc(x, y, 1.6 * k, 0, 7); fctx.fill();
+    }
+    for (const [x0, y0] of [[ax, ay], [bx, by]]) {
+      const [x, y, k] = project(rect, x0, y0, 0);
+      const r = (10 + f.level * 6) * k, gg = fctx.createRadialGradient(x, y, 0, x, y, r);
+      gg.addColorStop(0, `rgba(${STORM},${0.45 * alpha})`); gg.addColorStop(1, `rgba(${STORM},0)`);
+      fctx.fillStyle = gg; fctx.beginPath(); fctx.arc(x, y, r, 0, 7); fctx.fill();
+    }
+  }
+  fctx.globalCompositeOperation = "source-over";
+}
+
+// ---------- drawing ----------
+const chart = document.getElementById("chart"), ctx = chart.getContext("2d");
+const chartWrap = document.getElementById("chartWrap"), plane = document.getElementById("plane");
+const trail = document.createElement("canvas"), tctx = trail.getContext("2d");
+const memC = document.createElement("canvas"); memC.width = GW; memC.height = GH; const mctx = memC.getContext("2d");
+let W = 1200, H = 760, DPR = 1;
+
+function resize() {
+  const r = chartWrap.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(320, Math.floor(r.width)); H = Math.round(W * 0.62);
+  chart.width = trail.width = W * DPR; chart.height = trail.height = H * DPR;
+  chart.style.height = H + "px";
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+const TIDE = [111, 208, 214], RUST = [224, 160, 80], STORM = [255, 79, 122];
+function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+
+function drawSeabed() {
+  const img = mctx.createImageData(GW, GH); let max = 1e-6;
+  for (const v of S.mem) max = Math.max(max, v);
+  for (let k = 0; k < GW * GH; k++) {
+    const t = Math.pow(S.mem[k] / max, 0.6);
+    img.data[k * 4] = 11 + t * 14; img.data[k * 4 + 1] = 22 + t * 40; img.data[k * 4 + 2] = 34 + t * 44; img.data[k * 4 + 3] = 255;
+  }
+  mctx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(memC, 0, 0, W, H);
+  // chart graticule
+  ctx.strokeStyle = "rgba(143,166,184,0.07)"; ctx.lineWidth = 1;
+  for (let k = 1; k < 12; k++) { ctx.beginPath(); ctx.moveTo((k / 12) * W, 0); ctx.lineTo((k / 12) * W, H); ctx.stroke(); }
+  for (let k = 1; k < 8; k++) { ctx.beginPath(); ctx.moveTo(0, (k / 8) * H); ctx.lineTo(W, (k / 8) * H); ctx.stroke(); }
+  ctx.font = "500 10px 'IBM Plex Mono', monospace"; ctx.fillStyle = "rgba(143,166,184,0.55)";
+  for (const z of ZONES) ctx.fillText(z.label, z.box[0] * W + 4, z.box[1] * H - 4 + (z.key === "cloud" ? 0 : 0));
+}
+
+function drawContours() {
+  // marching squares on the surprise potential
+  let max = 0; for (const v of S.phi) max = Math.max(max, v);
+  const levels = [0.6, 1.2, 2.0, 3.0, 4.4, 6.2].filter((l) => l < max);
+  const cw = W / GW, ch = H / GH, P = S.phi;
+  for (let li = 0; li < levels.length; li++) {
+    const L = levels[li], t = li / Math.max(1, levels.length - 1);
+    const col = mix(RUST, STORM, t);
+    ctx.strokeStyle = `rgba(${col},${0.35 + 0.5 * t})`; ctx.lineWidth = 0.8 + t * 0.9;
+    ctx.beginPath();
+    for (let gy = 0; gy < GH - 1; gy++) for (let gx = 0; gx < GW - 1; gx++) {
+      const a = P[gy * GW + gx], b = P[gy * GW + gx + 1], c = P[(gy + 1) * GW + gx + 1], d = P[(gy + 1) * GW + gx];
+      const code = (a > L) | ((b > L) << 1) | ((c > L) << 2) | ((d > L) << 3);
+      if (code === 0 || code === 15) continue;
+      const x = (gx + 0.5) * cw, y = (gy + 0.5) * ch;
+      const e = [
+        [x + cw * (L - a) / (b - a), y], [x + cw, y + ch * (L - b) / (c - b)],
+        [x + cw * (L - d) / (c - d), y + ch], [x, y + ch * (L - a) / (d - a)],
+      ];
+      const segs = { 1: [[0, 3]], 2: [[0, 1]], 3: [[1, 3]], 4: [[1, 2]], 5: [[0, 1], [2, 3]], 6: [[0, 2]], 7: [[2, 3]],
+        8: [[2, 3]], 9: [[0, 2]], 10: [[0, 3], [1, 2]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[code];
+      for (const [p, q] of segs) { ctx.moveTo(e[p][0], e[p][1]); ctx.lineTo(e[q][0], e[q][1]); }
+    }
+    ctx.stroke();
+  }
+}
+
+function drawCurrents() {
+  tctx.globalCompositeOperation = "destination-out";
+  tctx.fillStyle = "rgba(0,0,0,0.075)"; tctx.fillRect(0, 0, W, H);
+  tctx.globalCompositeOperation = "lighter";
+  const speed = 0.0022;
+  for (const p of S.particles) {
+    const [vx, vy, ph] = sampleV(p.x, p.y);
+    const m = Math.hypot(vx, vy);
+    const nx = p.x + (m > 0 ? (vx / (m + 0.6)) * speed * Math.min(4, 1 + m) : 0);
+    const ny = p.y + (m > 0 ? (vy / (m + 0.6)) * speed * Math.min(4, 1 + m) : 0);
+    if (m > 0.02) {
+      const t = Math.min(1, ph / 3.5), col = t < 0.15 ? TIDE : mix(RUST, STORM, Math.min(1, (t - 0.15) / 0.6));
+      tctx.strokeStyle = `rgba(${col},${0.18 + Math.min(0.55, m * 0.35)})`;
+      tctx.lineWidth = 0.6 + t * 0.8;
+      tctx.beginPath(); tctx.moveTo(p.x * W, p.y * H); tctx.lineTo(nx * W, ny * H); tctx.stroke();
+    }
+    p.x = nx; p.y = ny; p.age++;
+    if (p.age > 90 + (p.x * 997 % 60) || m < 0.01 || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
+      p.x = S.rng(); p.y = S.rng(); p.age = 0;
+    }
+  }
+  tctx.globalCompositeOperation = "source-over";
+  ctx.drawImage(trail, 0, 0, W, H);
+}
+
+function drawEdges() {
+  const { F, R, hosts } = S;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const f = F[i * N + j]; if (f < 0.5) continue;
+    const g = R[i * N + j], a = hosts[i], b = hosts[j];
+    const col = g > 0.3 ? STORM : TIDE;
+    ctx.strokeStyle = `rgba(${col},${Math.min(0.6, 0.06 + f * 0.05 + g * 0.2)})`; ctx.lineWidth = 0.6 + Math.min(2, g);
+    const mx = (a.x + b.x) / 2 * W - (b.y - a.y) * H * 0.15, my = (a.y + b.y) / 2 * H + (b.x - a.x) * W * 0.15;
+    ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.quadraticCurveTo(mx, my, b.x * W, b.y * H); ctx.stroke();
+  }
+}
+
+function drawHosts() {
+  const sel = pinned >= 0 ? pinned : hover;
+  S.hosts.forEach((h, i) => {
+    const x = h.x * W, y = h.y * H, hot = Math.min(1, h.heat / 3);
+    const base = h.zone === "legacy" ? RUST : h.zone === "external" && S.adversaries.includes(i) ? [143, 166, 184] : TIDE;
+    const col = mix(base, STORM, hot);
+    if (hot > 0.15) { ctx.fillStyle = `rgba(${STORM},${0.12 * hot})`; ctx.beginPath(); ctx.arc(x, y, 8 + 18 * hot, 0, 7); ctx.fill(); }
+    ctx.fillStyle = `rgb(${col})`;
+    ctx.beginPath();
+    if (h.zone === "legacy") ctx.rect(x - 3.5, y - 3.5, 7, 7); else ctx.arc(x, y, h.zone === "external" ? 3 : 3.6, 0, 7);
+    ctx.fill();
+    if (S.compromised.has(i)) { ctx.strokeStyle = `rgb(${STORM})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.stroke(); }
+    if (i === sel || hot > 0.55 || W > 700) {
+      ctx.font = `${i === sel ? 500 : 400} 10.5px 'IBM Plex Mono', monospace`;
+      ctx.fillStyle = i === sel ? "#dfe8ee" : "rgba(143,166,184,0.75)";
+      ctx.fillText(h.name, x + 7, y - 6);
+    }
+  });
+  if (sel >= 0) {
+    const h = S.hosts[sel]; ctx.strokeStyle = "#dfe8ee"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(h.x * W, h.y * H, 11, 0, 7); ctx.stroke();
+  }
+}
+
+// ---------- side panel ----------
+const order = [];
+function sortedOrder() { order.length = 0; for (const z of ["external", "cloud", "core", "legacy"]) S.Z[z].forEach((i) => order.push(i)); }
+function drawMatrix(id, A, rgb, scale) {
+  const c = document.getElementById(id), g = c.getContext("2d"), img = g.createImageData(N, N);
+  const sel = pinned >= 0 ? pinned : hover;
+  for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) {
+    const i = order[r], j = order[q], v = Math.min(1, Math.sqrt(A[i * N + j] / scale)), k = (r * N + q) * 4;
+    const lit = sel >= 0 && (i === sel || j === sel) ? 18 : 0;
+    img.data[k] = 18 + (rgb[0] - 18) * v + lit; img.data[k + 1] = 33 + (rgb[1] - 33) * v + lit; img.data[k + 2] = 47 + (rgb[2] - 47) * v + lit; img.data[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  // zone separators
+  g.fillStyle = "rgba(143,166,184,0.35)"; let acc = 0;
+  for (const z of ZONES.slice().sort((a, b) => ["external", "cloud", "core", "legacy"].indexOf(a.key) - ["external", "cloud", "core", "legacy"].indexOf(b.key)).slice(0, 3)) {
+    acc += z.count; g.fillRect(acc, 0, 0.35, N); g.fillRect(0, acc, N, 0.35);
+  }
+}
+function drawSpark() {
+  const c = document.getElementById("spark"), g = c.getContext("2d"), w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = "rgba(143,166,184,0.12)"; g.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach((t) => { g.beginPath(); g.moveTo(0, h * t); g.lineTo(w, h * t); g.stroke(); });
+  const hist = S.history; if (hist.length < 2) return;
+  const y = (v) => h - 6 - Math.min(1, v) * (h - 12), x = (k) => (k / (HISTORY - 1)) * w;
+  g.beginPath(); g.moveTo(x(0), h);
+  hist.forEach((v, k) => g.lineTo(x(k), y(v))); g.lineTo(x(hist.length - 1), h); g.closePath();
+  g.fillStyle = "rgba(255,79,122,0.14)"; g.fill();
+  g.beginPath(); hist.forEach((v, k) => (k ? g.lineTo(x(k), y(v)) : g.moveTo(x(k), y(v))));
+  g.strokeStyle = "#ff4f7a"; g.lineWidth = 2; g.stroke();
+  const last = hist.length - 1; g.fillStyle = "#dfe8ee"; g.beginPath(); g.arc(x(last), y(hist[last]), 4, 0, 7); g.fill();
+  g.fillStyle = "rgba(143,166,184,0.8)"; g.font = "20px 'IBM Plex Mono', monospace"; g.fillText("1.0", 6, 22); g.fillText("0", 6, h - 8);
+}
+function renderLog() {
+  const el = document.getElementById("log");
+  el.replaceChildren(...S.log.map((l) => {
+    const row = document.createElement("div"); row.className = "row";
+    const t = document.createElement("span"); t.className = "t"; t.textContent = l.t;
+    const m = document.createElement("span"); m.className = l.kind; m.textContent = l.text;
+    row.append(t, m); return row;
+  }));
+}
+function clockText(t) { const m = t * MINUTES_PER_TICK; return `${String(Math.floor(m / 60) % 100).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
+function renderPanel() {
+  drawMatrix("mF", S.F, TIDE, 6);
+  drawMatrix("mM", S.M, TIDE, 6);
+  drawMatrix("mR", S.R, STORM, 3);
+  drawSpark();
+  document.getElementById("vNov").textContent = S.metrics.gap.toFixed(2);
+  document.getElementById("vRank").textContent = S.metrics.s1.toFixed(2);
+  document.getElementById("vLeg").textContent = S.metrics.legacy.toFixed(2);
+  document.getElementById("clock").textContent = "T+" + clockText(S.tick);
+  document.getElementById("tick").textContent = S.tick;
+}
+
+// ---------- loop ----------
+let lastTick = 0, frame = 0, pausedAt = 0;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick() {
+  const pressure = Number(document.getElementById("pressure").value) / 100;
+  stepTensor(pressure); stepLoops(); S.tick++;
+}
+function render() {
+  ctx.clearRect(0, 0, W, H);
+  drawSeabed();
+  if (layers.contour) drawContours();
+  if (layers.edges) drawEdges();
+  if (layers.flow) drawCurrents();
+  drawHosts();
+}
+function loop(now) {
+  if (playing && now - lastTick > TICK_MS) {
+    tick(); lastTick = now;
+    if (S.tick % 2 === 0) computeFields();
+    renderPanel();
+  }
+  if (Math.abs(tiltTarget - tiltDeg) > 0.05) {
+    tiltDeg += (tiltTarget - tiltDeg) * (reduceMotion ? 1 : 0.08);
+    plane.style.transform = `rotateX(${tiltDeg.toFixed(2)}deg)`;
+  }
+  if (playing || frame < 2) render();
+  if (playing) updateFlares(now);
+  drawFlares(playing ? now : pausedAt);
+  if (playing) pausedAt = now;
+  frame++;
+  requestAnimationFrame(loop);
+}
+
+function start(seed) {
+  S = buildWorld(seed);
+  sortedOrder();
+  document.getElementById("seedLbl").textContent = seed;
+  tctx.clearRect(0, 0, W, H);
+  logLine("mem", `landscape ${seed} drawn; memory empty`);
+  for (let k = 0; k < 60; k++) tick();     // let the memory form before the viewer arrives
+  computeFields(); renderPanel(); frame = 0;
+}
+
+// ---------- interaction ----------
+function hostAt(ev) {
+  const r = chartWrap.getBoundingClientRect();
+  const [x, y] = unproject(r, ev.clientX, ev.clientY);
+  let best = -1, bd = 0.0009;
+  S.hosts.forEach((h, i) => { const d = (h.x - x) ** 2 + (h.y - y) ** 2; if (d < bd) { bd = d; best = i; } });
+  return { best, x, y, px: ev.clientX - r.left, py: ev.clientY - r.top };
+}
+const tip = document.getElementById("tip");
+function showTip(i, px, py) {
+  if (i < 0) { tip.hidden = true; return; }
+  const h = S.hosts[i]; let out = 0, inn = 0, gap = 0;
+  for (let j = 0; j < N; j++) { out += S.F[i * N + j]; inn += S.F[j * N + i]; gap += S.R[i * N + j] + S.R[j * N + i]; }
+  tip.innerHTML = "";
+  const lines = [[h.name, ""], ["zone", h.zone], ["flow out / in", `${out.toFixed(1)} / ${inn.toFixed(1)}`], ["meaning gap", gap.toFixed(2)], ["state", S.compromised.has(i) ? "compromised (truth)" : "clean (truth)"]];
+  lines.forEach(([k, v], n) => { const d = document.createElement("div"); if (n === 0) { d.textContent = k; d.style.fontWeight = 500; } else { const s = document.createElement("span"); s.className = "k"; s.textContent = k + " "; d.append(s, v); } tip.append(d); });
+  tip.hidden = false;
+  const wrap = chart.parentElement.getBoundingClientRect();
+  tip.style.left = Math.min(px + 14, wrap.width - 200) + "px"; tip.style.top = Math.max(4, py - 10) + "px";
+}
+chart.addEventListener("pointermove", (ev) => {
+  const { best, x, y, px, py } = hostAt(ev); hover = best;
+  stir.x = x; stir.y = y; stir.on = x >= 0 && x <= 1 && y >= 0 && y <= 1; showTip(pinned >= 0 ? pinned : best, px, py); if (!playing) { render(); renderPanel(); } });
+chart.addEventListener("pointerleave", () => { hover = -1; stir.on = false; if (pinned < 0) tip.hidden = true; });
+chart.addEventListener("click", (ev) => { const { best } = hostAt(ev); pinned = best === pinned ? -1 : best; if (!playing) { render(); renderPanel(); } });
+
+const playBtn = document.getElementById("play");
+function syncPlay() { playBtn.textContent = playing ? "Pause" : "Play"; playBtn.setAttribute("aria-pressed", String(playing)); }
+playBtn.addEventListener("click", () => { playing = !playing; syncPlay(); });
+document.getElementById("reroll").addEventListener("click", () => {
+  const s = Math.floor(Math.random() * 99999); document.getElementById("seed").value = s; start(s);
+});
+document.getElementById("seed").addEventListener("change", (e) => {
+  const s = parseInt(e.target.value, 10);
+  if (Number.isFinite(s) && s >= 0) start(s); else e.target.value = S.seed;
+});
+const gateBtn = document.getElementById("gate");
+gateBtn.addEventListener("click", () => {
+  gated = !gated; gateBtn.textContent = `Gated learning: ${gated ? "on" : "off"}`; gateBtn.setAttribute("aria-pressed", String(gated));
+  logLine("mem", gated ? "baseline learns only from calm traffic" : "baseline now learns from everything, attackers included");
+});
+const tiltIn = document.getElementById("tilt"), tiltBtn = document.getElementById("tiltBtn");
+function setTilt(v) { tiltTarget = v; tiltIn.value = Math.round(v); tiltBtn.textContent = v > 1 ? "Stand it up" : "Lay it down"; }
+tiltIn.addEventListener("input", () => setTilt(Number(tiltIn.value)));
+tiltBtn.addEventListener("click", () => setTilt(tiltTarget > 1 ? 0 : 55));
+window.addEventListener("resize", sizeFlares);
+for (const [id, key] of [["layerFlow", "flow"], ["layerContour", "contour"], ["layerEdges", "edges"], ["layerFlares", "flares"]]) {
+  const b = document.getElementById(id);
+  b.addEventListener("click", () => { layers[key] = !layers[key]; b.setAttribute("aria-pressed", String(layers[key])); if (key === "flow") tctx.clearRect(0, 0, W, H); render(); });
+}
+window.addEventListener("resize", () => { resize(); render(); });
+
+resize(); sizeFlares(); syncPlay(); start(1947); requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

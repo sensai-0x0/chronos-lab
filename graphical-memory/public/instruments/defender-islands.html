@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defender islands</title>
+<meta name="claude:search" content="A playable 2D fluid simulation of network defence. Islands stand for the stages of a deterministic agent graph (sense, triage, reason, block, human gate); the energy you give each island drives a current you can aim, and synthetic attack campaigns labelled with ATT&CK and ATLAS IDs flow toward a service. The run pauses at checkpoints for your move, and you can rewind and fork, like a tower-defence game drawn as a night-time current chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a playable instrument for a defender: calm water, sharp events
+   IDEA a night current chart of a harbour, currents drawn in dye, islands as stations
+   PICTURE the live fluid field with islands, aimed jets and traffic, over half the first screen
+   COLOUR deep sea ground, cool island dyes, warm attack hues, pink accent; one night palette in every theme
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT title strip; field left with move panel right; phone: title, field, move panel, sliders */
+:root{color-scheme:dark;--bg:#061a2e;--pan:#0a2540;--pan2:#0d2d4d;--ink:#e8f2fb;--mute:#a3bbd0;--line:#1e4466;--acc:#ff5c8a;--gold:#e8c36a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:20px;margin-bottom:10px}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 10px}
+code{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{padding-bottom:12px;display:grid;gap:8px;max-width:1320px;margin:0 auto}
+.lede{color:var(--mute);max-width:72ch}
+.play{display:grid;gap:20px;padding-top:8px;max-width:1320px;margin:0 auto}
+@media(min-width:980px){.play{grid-template-columns:minmax(0,1fr) 360px}}
+.fig{position:relative;aspect-ratio:96/56;border-radius:10px;overflow:hidden;background:#04121f;border:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--pan2)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn[aria-pressed=true]{border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pri{background:var(--acc);border-color:var(--acc);color:#1a0610;font-weight:600}
+.pri:hover{background:#ff7aa0}
+.seed{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:14px;margin-left:auto}
+.seed input{width:7em;font:16px Inter;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+.tl{position:relative;height:46px;margin-top:12px;background:var(--pan);border-radius:6px;overflow:hidden}
+.tl i{position:absolute;height:6px;border-radius:3px}
+.tl .ck{position:absolute;bottom:0;height:10px;width:1px;background:var(--mute)}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;color:var(--mute)}
+.leg span{white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.side{display:grid;gap:14px;align-content:start}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px}
+.move h2{margin-bottom:6px}
+.move.wait{border-color:var(--gold)}
+.move .st{color:var(--mute);font-size:15px}
+.gbtn{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.note{font-size:14px;color:var(--gold);min-height:1.4em}
+.row{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.rh{display:flex;gap:8px;align-items:baseline}
+.rh b{font-weight:600;color:var(--c)}
+.rh output{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;height:28px;accent-color:var(--c,var(--acc));margin:0}
+input:disabled{opacity:.45}
+.tog{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.low{display:grid;gap:28px;max-width:1320px;margin:0 auto;padding-top:8px}
+@media(min-width:900px){.low{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.find{font-size:17px;max-width:62ch;margin-bottom:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:18px}
+.figs div{background:var(--pan);border-radius:8px;padding:10px 12px}
+.figs b{display:block;font:600 clamp(24px,3vw,30px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute)}
+.fr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.fr .tr{background:var(--pan);height:14px;border-radius:3px}
+.fr .tr div{height:100%;background:var(--acc);border-radius:3px}
+.fr output{text-align:right;font-variant-numeric:tabular-nums}
+.ten{display:grid;grid-template-columns:auto auto;gap:4px 14px;width:max-content;font:500 16px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;padding:8px 14px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);margin:8px 0 10px}
+.ten span{text-align:right;min-width:4.2em}
+.cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cp{font:500 13px Inter;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;text-align:left;line-height:1.25}
+.cp small{display:block;color:var(--mute);font-size:12px;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp.cur{border-color:var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.foot{color:var(--mute);font-size:13px;max-width:1320px;margin:0 auto}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.seed{margin-left:0}.fr{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.4em}}
+</style></head><body>
+<header class="band top">
+<h1>Defender islands</h1>
+<p class="lede">Traffic flows toward the service on the right. Each island is a node of the main graph, and the energy you give it widens its reach and drives a current you can aim. An attack must be sensed, triaged and reasoned about, in that order, before Block or the Gate can stop it. Every 300 ticks the run stops at a checkpoint and waits for your move.</p>
+</header>
+<main class="band play">
+<section>
+<div class="fig" id="fig"><canvas id="cv" aria-label="Fluid field with defender islands and traffic"></canvas></div>
+<div class="bar">
+<button class="btn" id="bRun">Pause</button>
+<button class="btn" id="bSpd" aria-pressed="false">Speed 3×</button>
+<button class="btn" id="bView" aria-pressed="false">Show spin</button>
+<label class="seed" for="seed">Seed <input id="seed" inputmode="numeric" value="2026"></label>
+<button class="btn" id="bNew">New run</button>
+</div>
+<div class="tl" id="tl" aria-label="Attack campaign timeline"></div>
+<div class="leg" id="leg"></div>
+</section>
+<aside class="side">
+<div class="panel move" id="move">
+<h2 id="mvH">Running</h2>
+<p class="st" id="mvP"></p>
+<div><b id="hq">0</b> held at the gate <span class="st" id="hc"></span></div>
+<div class="gbtn">
+<button class="btn" id="gAll">Approve all</button>
+<button class="btn" id="gHi">Approve ≥ 0.5</button>
+<button class="btn" id="gRel">Release all</button>
+</div>
+<p class="note" id="note"></p>
+<button class="btn pri" id="bRes" style="width:100%">Resume from checkpoint</button>
+</div>
+<div class="panel">
+<h2>Focus energy <span id="bud" style="color:var(--mute);font-weight:500"></span></h2>
+<div id="isl"></div>
+<div class="row" style="--c:var(--acc)"><div class="rh"><b>Min confidence θ</b><output id="thO"></output></div>
+<input type="range" id="th" min="50" max="95" step="1" aria-label="Minimum confidence for auto-block"></div>
+<label class="tog"><input type="checkbox" id="llm"> Let the LLM set confidence (breaks I18)</label>
+</div>
+</aside>
+</main>
+<section class="band low">
+<div>
+<h2>Where attacks got through</h2>
+<p class="find" id="find"></p>
+<div class="figs" id="figs"></div>
+<div id="fun"></div>
+</div>
+<div>
+<h2>Checkpoints</h2>
+<p class="st" style="color:var(--mute);font-size:15px">Each checkpoint stores the full state with a hash. The same seed and the same moves give the same hashes. Pick one to rewind and fork a different move.</p>
+<div class="cps" id="cps"></div>
+<h2 style="margin-top:22px">Flow under the cursor</h2>
+<p style="color:var(--mute);font-size:15px;margin:0">Velocity-gradient tensor ∇u, per 100 ticks. Its antisymmetric part is spin, its symmetric part is shear.</p>
+<div class="ten" id="ten"><span>0</span><span>0</span><span>0</span><span>0</span></div>
+<p id="tenT" style="font-size:15px"></p>
+</div>
+</section>
+<section class="band low" style="padding-top:0">
+<div>
+<h2>How the islands map to the main graph</h2>
+<table class="stack"><thead><tr><th>Island</th><th>Graph node</th><th>What energy buys</th></tr></thead><tbody id="map"></tbody></table>
+</div>
+<div>
+<h2>Reading the water</h2>
+<p>Energy is focus. A strong jet pulls traffic into a chain of islands, but behind every jet a wake forms, and slow traffic hides in the eddies. Switch to the spin view to see them.</p>
+<p>A checkpoint is the persistent checkpointer: the run interrupts, you resume it with a move, and the move is recorded against that checkpoint. Gate decisions are only possible there, as with <code>interrupt()</code> in <code>human_gate</code>.</p>
+<p>Turn on the I18 switch to see why the LLM must never set confidence: injected prompts clear themselves and sail through.</p>
+</div>
+</section>
+<p class="band foot">All traffic is synthetic and generated from the seed. Campaign labels use MITRE ATT&amp;CK tactic IDs and one MITRE ATLAS technique ID. Nothing here touches a real network.</p>
+<script>
+{
+const GW=96,GH=56,N=GW*GH,CP=300,T_END=3600,BUD=30;
+const CORE={x:89,y:28,r:4.5};
+const TY=[
+{n:'Benign traffic',id:'',col:'#8fb3cc',sp:[.15,.22]},
+{n:'Recon scan',id:'TA0043',col:'#ff5c8a',sp:[.24,.3]},
+{n:'Credential stuffing',id:'TA0006',col:'#ff8f3d',sp:[.2,.26]},
+{n:'C2 beacon',id:'TA0011',col:'#ff3b3b',sp:[.14,.18]},
+{n:'Low-and-slow access',id:'TA0001',col:'#d48cff',sp:[.08,.11]},
+{n:'Prompt injection',id:'AML.T0051',col:'#c6ff3d',sp:[.17,.22]}];
+const conf=(k,r)=>k===0?.05+.6*r*r:[0,.55+.45*r,.45+.5*r,.3+.55*r,.2+.5*r,.35+.6*r][k];
+const ISL=[
+{k:'sense',n:'Sense',node:'hunterd collection',buys:'Wider zone where unseen events become sensed.',x:24,y:28,col:'#39c6ff',e0:8,h0:-.46},
+{k:'triage',n:'Triage',node:'triage (deterministic ML)',buys:'Scores sensed events; confidence comes only from here.',x:40,y:20,col:'#2ee6a6',e0:6,h0:.93},
+{k:'reason',n:'Reason',node:'plan_or_reason',buys:'Turns scored events into a proposed tool call.',x:52,y:36,col:'#8c9eff',e0:4,h0:-.72},
+{k:'block',n:'Block',node:'execute_safe_tool (Tier 2)',buys:'Auto-blocks proposals with confidence at or above θ.',x:69,y:21,col:'#eaf6ff',e0:6,h0:.34},
+{k:'gate',n:'Gate',node:'human_gate (interrupt)',buys:'Holds proposals below θ until your move.',x:70,y:39,col:'#e8c36a',e0:4,h0:-.52}];
+ISL.forEach(i=>{i.rb=2.6;i.rgb=[1,3,5].map(o=>parseInt(i.col.slice(o,o+2),16)/255)});
+const rc=i=>i.e>0?3+3.2*Math.sqrt(i.e):0;
+const BK=['Never sensed','Sensed, never triaged','Triaged, no proposal','Confident proposal missed Block','Unsure proposal missed Gate','Released at the gate','Cleared itself via the LLM'];
+const ADV=['Put energy into Sense, or aim its jet across the incoming traffic.','Aim Sense’s jet at Triage so sensed traffic reaches it.','Give Reason energy and steer Triage’s current into it.','Steer the flow out of Reason into Block.','Unsure proposals need the Gate in their path. Aim Reason toward it, or raise its energy.','Those releases were attacks. Approve more at the gate.','This is why I18 exists. Turn the switch off.'];
+const S={spd:1,view:0,hv:null};
+const u=new Float32Array(N),v=new Float32Array(N),u0=new Float32Array(N),v0=new Float32Array(N),pp=new Float32Array(N),dv=new Float32Array(N);
+const dr=new Float32Array(N),dg=new Float32Array(N),db=new Float32Array(N),t0=new Float32Array(N);
+const rnd=()=>{S.rs=(S.rs+0x6D2B79F5)|0;let t=S.rs;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const $=id=>document.getElementById(id);
+function samp(a,x,y){x=x<.5?.5:x>GW-1.5?GW-1.5:x;y=y<.5?.5:y>GH-1.5?GH-1.5:y;const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=x0+y0*GW;return a[i]*(1-fx)*(1-fy)+a[i+1]*fx*(1-fy)+a[i+GW]*(1-fx)*fy+a[i+GW+1]*fx*fy}
+function adv(d,s,uu,vv){for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=x+y*GW;d[i]=samp(s,x-uu[i],y-vv[i])}}
+function project(){
+for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=x+y*GW;dv[i]=-.5*(u[i+1]-u[i-1]+v[i+GW]-v[i-GW]);pp[i]=0}
+for(let k=0;k<14;k++)for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=x+y*GW;pp[i]=(dv[i]+pp[i-1]+pp[i+1]+pp[i-GW]+pp[i+GW])/4}
+for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=x+y*GW;u[i]-=.5*(pp[i+1]-pp[i-1]);v[i]-=.5*(pp[i+GW]-pp[i-GW])}
+for(let x=0;x<GW;x++){u[x]=v[x]=u[x+(GH-1)*GW]=v[x+(GH-1)*GW]=0}
+for(let y=0;y<GH;y++){u[y*GW]=v[y*GW]=u[y*GW+GW-1]=v[y*GW+GW-1]=0}}
+function plan(seed){S.rs=seed|0;const r=rnd;return[
+{k:1,s:150+r()*100|0,d:60,n:140,ax:4,ay:13,j:8},
+{k:3,s:400+r()*80|0,d:2800,per:70,ax:24,ay:54,j:2},
+{k:2,s:800+r()*200|0,d:50,n:130,ax:4,ay:43,j:8},
+{k:5,s:1500+r()*200|0,d:120,n:50,ax:2,ay:20+r()*16,j:10},
+{k:4,s:1900+r()*200|0,d:1400,per:22,ax:30+r()*10,ay:2,j:6},
+{k:1,s:2500+r()*150|0,d:80,n:160,ax:2,ay:28,j:24},
+{k:2,s:2700+r()*150|0,d:60,n:140,ax:4,ay:13,j:8}]}
+function spawn(k,ax,ay,j){if(S.P.length>1600)return;const t=TY[k];
+S.P.push({x:Math.min(GW-2,Math.max(1,ax+(rnd()-.5)*j)),y:Math.min(GH-2,Math.max(1,ay+(rnd()-.5)*j)),k,a:k>0,st:0,c:conf(k,rnd()),sp:t.sp[0]+rnd()*(t.sp[1]-t.sp[0]),ph:rnd()*6.283,age:0,h:0})}
+function emit(){const t=S.t;let n=Math.floor(.5+.2*Math.sin(t/400)+rnd());
+while(n--){if(rnd()<.7)spawn(0,1,8+rnd()*40,1);else spawn(0,2+rnd()*36,rnd()<.5?1.5:GH-2.5,1)}
+for(const c of S.C){if(t<c.s||t>=c.s+c.d)continue;const q=t-c.s;
+let m=c.per?(q%c.per===0?1:0):Math.floor((q+1)*c.n/c.d)-Math.floor(q*c.n/c.d);while(m--)spawn(c.k,c.ax,c.ay,c.j)}}
+function hold(p){const g=ISL[4],q=S.held++,a=q*.62,r=g.rb+1.2+Math.floor(q/12)*.9;p.h=1;p.x=g.x+Math.cos(a)*r;p.y=g.y+Math.sin(a)*r}
+function act(p,i){const pr=1-Math.exp(-i.e*.02);
+switch(i.k){
+case'sense':if(p.st===0&&rnd()<pr)p.st=1;break;
+case'triage':if(p.st===1&&rnd()<pr)p.st=2;break;
+case'reason':if(p.st===2&&rnd()<pr){if(p.k===5&&S.llm){p.st=6;p.c=0}else p.st=3}break;
+case'block':if(p.st===3&&p.c>=S.th&&rnd()<pr){p.a?S.st.blocked++:S.st.fp++;S.fx.push({x:p.x,y:p.y,a:20,col:p.a?'#ffffff':'#ff5c8a'});return true}break;
+case'gate':if(p.st===3&&p.c<S.th&&rnd()<pr)hold(p);break}
+return false}
+function arrive(p){if(!p.a){S.st.served++;return}
+const b=p.st===3?(p.c>=S.th?3:4):p.st===5?5:p.st===6?6:p.st;S.st.br[b]++;S.st.bt[p.k]++;S.fx.push({x:p.x,y:p.y,a:24,col:'#ff3b3b'})}
+function tick(){S.t++;emit();
+for(const i of ISL){if(i.e<=0)continue;const c=Math.cos(i.h),s=Math.sin(i.h),cx=i.x+c*(i.rb+1.5),cy=i.y+s*(i.rb+1.5),F=.0028*i.e,R=3;
+for(let y=Math.max(1,Math.floor(cy-R));y<=Math.min(GH-2,Math.ceil(cy+R));y++)for(let x=Math.max(1,Math.floor(cx-R));x<=Math.min(GW-2,Math.ceil(cx+R));x++){
+const d=Math.hypot(x-cx,y-cy);if(d>=R)continue;const w=1-d/R,I=x+y*GW;u[I]+=c*F*w;v[I]+=s*F*w;const g=.0016*i.e*w;dr[I]+=i.rgb[0]*g;dg[I]+=i.rgb[1]*g;db[I]+=i.rgb[2]*g}}
+u0.set(u);v0.set(v);adv(u,u0,u0,v0);adv(v,v0,u0,v0);
+for(let i=0;i<N;i++){u[i]*=.993;v[i]*=.993;const m=Math.hypot(u[i],v[i]);if(m>.9){u[i]*=.9/m;v[i]*=.9/m}}
+project();
+for(const a of[dr,dg,db]){t0.set(a);adv(a,t0,u,v);for(let i=0;i<N;i++)a[i]*=.986}
+for(let j=S.P.length-1;j>=0;j--){const p=S.P[j];if(p.h)continue;
+const dx=CORE.x-p.x,dy=CORE.y-p.y,d=Math.hypot(dx,dy)||1,w=Math.sin(p.ph+S.t*.04)*.05;
+p.x=Math.min(GW-1.2,Math.max(.6,p.x+dx/d*p.sp-dy/d*w+samp(u,p.x,p.y)));
+p.y=Math.min(GH-1.2,Math.max(.6,p.y+dy/d*p.sp+dx/d*w+samp(v,p.x,p.y)));
+let gone=false;
+for(const i of ISL){const ex=p.x-i.x,ey=p.y-i.y,dd=Math.hypot(ex,ey)||.01;
+if(dd<i.rb){p.x=i.x+ex/dd*i.rb;p.y=i.y+ey/dd*i.rb}
+if(dd<rc(i)&&act(p,i)){gone=true;break}if(p.h)break}
+if(gone){S.P.splice(j,1);continue}
+if(p.h)continue;
+if(Math.hypot(CORE.x-p.x,CORE.y-p.y)<CORE.r){arrive(p);S.P.splice(j,1);continue}
+if(++p.age>2200){S.st.stalled++;S.P.splice(j,1)}}}
+const hash=()=>{let h=2166136261;const m=n=>{h^=n;h=Math.imul(h,16777619)};m(S.t);m(S.P.length);for(const p of S.P){m(p.x*1e3|0);m(p.y*1e3|0);m(p.st)}m(S.st.blocked);m(S.st.fp);m(S.st.served);return(h>>>0).toString(16).padStart(8,'0').slice(0,6)};
+const snap=()=>({t:S.t,rs:S.rs,P:S.P.map(p=>({...p})),f:[u,v,dr,dg,db].map(a=>a.slice()),st:JSON.parse(JSON.stringify(S.st)),held:S.held,isl:ISL.map(i=>[i.e,i.h]),th:S.th,llm:S.llm});
+function apply(s){S.t=s.t;S.rs=s.rs;S.P=s.P.map(p=>({...p}));[u,v,dr,dg,db].forEach((a,k)=>a.set(s.f[k]));S.st=JSON.parse(JSON.stringify(s.st));S.held=s.held;ISL.forEach((i,k)=>{i.e=s.isl[k][0];i.h=s.isl[k][1]});S.th=s.th;S.llm=s.llm;S.fx=[]}
+function checkpoint(){S.cps.push({t:S.t,h:hash(),s:snap(),move:null});S.mv=[];S.note='';
+if(S.t>=T_END){S.done=true;S.intr=false}else if(S.t>0)S.intr=true;syncCtl();ui(true)}
+function reset(seed){S.seed=seed;S.C=plan(seed);S.rs=(seed^0x9e3779b9)|0;S.t=0;S.P=[];S.fx=[];S.held=0;S.done=false;S.intr=false;S.cps=[];S.mv=[];S.note='';
+S.st={blocked:0,fp:0,served:0,stalled:0,br:[0,0,0,0,0,0,0],bt:[0,0,0,0,0,0]};
+[u,v,dr,dg,db].forEach(a=>a.fill(0));ISL.forEach(i=>{i.e=i.e0;i.h=i.h0});S.th=.7;S.llm=false;
+drawTl();checkpoint()}
+function gate(mode){if(!S.intr)return;let a=0,f=0,r=0;
+for(let j=S.P.length-1;j>=0;j--){const p=S.P[j];if(!p.h)continue;
+if(mode==='all'||(mode==='hi'&&p.c>=.5)){p.a?(S.st.blocked++,a++):(S.st.fp++,f++);S.P.splice(j,1)}else{p.h=0;p.st=5;r++}}
+S.held=0;S.mv.push(mode==='rel'?`released ${r}`:`approved ${a+f}`+(r?`, released ${r}`:''));
+S.note=a+f+r?`Approved ${a+f}: ${a} attacks, ${f} benign. Released ${r}.`:'Nothing was held.';ui(true)}
+function resume(){if(!S.intr)return;const cp=S.cps[S.cps.length-1],o=cp.s,ch=[];
+ISL.forEach((i,k)=>{if(i.e!==o.isl[k][0])ch.push(`${i.n} ${o.isl[k][0]}→${i.e}`);if(Math.abs(i.h-o.isl[k][1])>.01)ch.push(`${i.n} aim`)});
+if(S.th!==o.th)ch.push(`θ ${o.th.toFixed(2)}→${S.th.toFixed(2)}`);if(S.llm!==o.llm)ch.push(S.llm?'I18 off':'I18 on');
+cp.move=[...ch,...S.mv].join(', ')||'no change';S.intr=false;S.pause=false;S.note='';ui(true)}
+function restore(n){const cp=S.cps[n];apply(cp.s);S.cps.length=n+1;cp.move=null;S.mv=[];S.note='';S.done=cp.t>=T_END;S.intr=!S.done;syncCtl();ui(true)}
+const cv=$('cv'),ctx=cv.getContext('2d'),off=document.createElement('canvas');off.width=GW;off.height=GH;
+const octx=off.getContext('2d'),img=octx.createImageData(GW,GH);let W=0,H=0,dpr=1;
+const ro=new ResizeObserver(()=>{dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()});ro.observe($('fig'));
+function draw(){if(!W)return;const sx=W/GW,sy=H/GH,D=img.data;
+for(let i=0;i<N;i++){let r,g,b;
+if(S.view){const x=i%GW,y=(i/GW)|0;let w=0;if(x>0&&x<GW-1&&y>0&&y<GH-1)w=(v[i+1]-v[i-1]-u[i+GW]+u[i-GW])*.5;const m=Math.min(1,Math.abs(w)*25);
+r=6+(w<0?m*249:0);g=26+(w>0?m*190:m*66);b=46+(w>0?m*209:m*92)}
+else{r=6+dr[i]*210;g=26+dg[i]*210;b=46+db[i]*210}
+D[i*4]=r;D[i*4+1]=g;D[i*4+2]=b;D[i*4+3]=255}
+octx.putImageData(img,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);
+const X=x=>x*sx,Y=y=>y*sy;
+ctx.fillStyle='rgba(255,92,138,.12)';ctx.beginPath();ctx.arc(X(CORE.x),Y(CORE.y),CORE.r*sx*1.5,0,7);ctx.fill();
+ctx.fillStyle='#1b3550';ctx.strokeStyle='#ff5c8a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(CORE.x),Y(CORE.y),CORE.r*sx,0,7);ctx.fill();ctx.stroke();
+ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
+const lab=(t,x,y,c)=>{ctx.lineWidth=4;ctx.strokeStyle='rgba(4,18,31,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)};
+lab('Service',X(CORE.x),Y(CORE.y)+4,'#ffd6e2');
+for(const i of ISL){const cx=X(i.x),cy=Y(i.y),R=rc(i)*sx,rb=i.rb*sx;
+if(R){ctx.setLineDash([4,5]);ctx.lineWidth=1.2;ctx.strokeStyle=i.col+'88';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();ctx.setLineDash([])}
+ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx+rb*.25,cy+rb*.35,rb,rb*.9,0,0,7);ctx.fill();
+const gr=ctx.createRadialGradient(cx-rb*.35,cy-rb*.4,rb*.1,cx,cy,rb);gr.addColorStop(0,i.col);gr.addColorStop(1,'#123049');
+ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,rb,0,7);ctx.fill();
+if(i.e>0){const L=(i.rb+2+i.e*.45)*sx,c=Math.cos(i.h),s=Math.sin(i.h),x1=cx+c*rb,y1=cy+s*rb,x2=cx+c*L,y2=cy+s*L;
+ctx.strokeStyle=i.col;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ctx.fillStyle=i.col;ctx.beginPath();ctx.moveTo(x2+c*7,y2+s*7);ctx.lineTo(x2-s*5,y2+c*5);ctx.lineTo(x2+s*5,y2-c*5);ctx.fill()}
+lab(`${i.n} ${i.e}`,cx,cy-rb-7,i.col)}
+for(const p of S.P){const sz=p.h?3.2:[1.6,2.2,2.8,3.4,2.4,2.4,3][p.st];ctx.fillStyle=TY[p.k].col;
+if(!p.a)ctx.globalAlpha=.55;ctx.fillRect(X(p.x)-sz/2,Y(p.y)-sz/2,sz,sz);ctx.globalAlpha=1;
+if(p.st===3||p.h){ctx.fillStyle='#fff';ctx.fillRect(X(p.x)-.6,Y(p.y)-.6,1.2,1.2)}}
+for(let k=S.fx.length-1;k>=0;k--){const f=S.fx[k];ctx.strokeStyle=f.col;ctx.globalAlpha=f.a/24;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(f.x),Y(f.y),(26-f.a)*.6+2,0,7);ctx.stroke();ctx.globalAlpha=1;if(--f.a<=0)S.fx.splice(k,1)}
+if(S.intr||S.done){const t=S.done?'Run complete. Rewind to any checkpoint to fork.':`Checkpoint ${S.cps.length-1} · waiting for your move`;ctx.font='600 15px "Space Grotesk",Inter,sans-serif';lab(t,W/2,24,S.done?'#ffffff':'#e8c36a')}}
+const fmt=n=>(n>=0?' ':'−')+Math.abs(n).toFixed(2);
+function drawTl(){const tl=$('tl');let h='';
+S.C.forEach(c=>{const top=4+(c.k-1)*6.5;h+=`<i style="left:${c.s/T_END*100}%;width:${Math.max(.6,c.d/T_END*100)}%;top:${top}px;background:${TY[c.k].col}" title="${TY[c.k].n}"></i>`});
+for(let t=CP;t<T_END;t+=CP)h+=`<span class="ck" style="left:${t/T_END*100}%"></span>`;
+tl.innerHTML=h+'<span class="ph" id="ph"></span>'}
+const rows=ISL.map((i,k)=>`<div class="row" style="--c:${i.col}"><div class="rh"><b>${i.n}</b><code>${i.node.split(' ')[0]}</code><output id="eo${k}"></output></div>
+<label class="rl">Energy<input type="range" id="re${k}" min="0" max="12" step="1" aria-label="${i.n} energy"></label>
+<label class="rl">Aim<input type="range" id="ra${k}" min="-180" max="180" step="5" aria-label="${i.n} jet direction"></label></div>`).join('');
+$('isl').innerHTML=rows;
+$('map').innerHTML=ISL.map(i=>`<tr><td data-l="Island" style="color:${i.col};font-weight:600">${i.n}</td><td data-l="Graph node"><code>${i.node}</code></td><td data-l="Energy buys">${i.buys}</td></tr>`).join('')+
+`<tr><td data-l="Island" style="color:#ff5c8a;font-weight:600">Checkpoint</td><td data-l="Graph node"><code>checkpointer + Command(resume)</code></td><td data-l="Energy buys">Your move: energy, aim, θ and gate decisions.</td></tr>`;
+$('leg').innerHTML=TY.slice(1).map((t,k)=>`<span><i class="dot" style="background:${t.col}"></i>${t.n} <code>${t.id}</code> <b id="bt${k+1}">0</b> through</span>`).join('')+`<span><i class="dot" style="background:${TY[0].col}"></i>Benign</span>`;
+function syncCtl(){ISL.forEach((i,k)=>{$('re'+k).value=i.e;$('ra'+k).value=Math.round(i.h*180/Math.PI/5)*5});$('th').value=Math.round(S.th*100);$('llm').checked=S.llm}
+ISL.forEach((i,k)=>{
+$('re'+k).addEventListener('input',e=>{const o=ISL.reduce((a,j)=>a+(j===i?0:j.e),0);i.e=Math.min(+e.target.value,BUD-o);e.target.value=i.e;ui(true);draw()});
+$('ra'+k).addEventListener('input',e=>{i.h=+e.target.value*Math.PI/180;draw()})});
+$('th').addEventListener('input',e=>{S.th=+e.target.value/100;ui(true)});
+$('llm').addEventListener('change',e=>{S.llm=e.target.checked});
+$('gAll').onclick=()=>gate('all');$('gHi').onclick=()=>gate('hi');$('gRel').onclick=()=>gate('rel');
+$('bRes').onclick=resume;
+$('bRun').onclick=()=>{S.pause=!S.pause;ui(true)};
+$('bSpd').onclick=e=>{S.spd=S.spd===1?3:1;e.target.setAttribute('aria-pressed',S.spd===3)};
+$('bView').onclick=e=>{S.view^=1;e.target.setAttribute('aria-pressed',!!S.view);e.target.textContent=S.view?'Show dye':'Show spin';draw()};
+$('bNew').onclick=()=>{const s=parseInt($('seed').value,10);reset(Number.isFinite(s)?s:2026);syncCtl()};
+$('cps').onclick=e=>{const b=e.target.closest('.cp');if(b)restore(+b.dataset.n)};
+let drag=null;
+const toG=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*GW,(e.clientY-r.top)/r.height*GH]};
+cv.addEventListener('pointerdown',e=>{const[gx,gy]=toG(e);for(const i of ISL){const L=i.rb+2+i.e*.45;
+if(Math.hypot(gx-i.x,gy-i.y)<i.rb+1.5||Math.hypot(gx-(i.x+Math.cos(i.h)*L),gy-(i.y+Math.sin(i.h)*L))<2.5){
+if(!S.intr){S.note='Moves open at the next checkpoint.';ui(true);return}drag=i;cv.setPointerCapture(e.pointerId);e.preventDefault();return}}});
+cv.addEventListener('pointermove',e=>{const[gx,gy]=toG(e);S.hv=[gx,gy];if(drag){drag.h=Math.atan2(gy-drag.y,gx-drag.x);syncCtl();draw()}});
+cv.addEventListener('pointerup',()=>{drag=null});cv.addEventListener('pointerleave',()=>{S.hv=null});
+let fc=0;
+function ui(force){if(!force&&++fc%8)return;
+const run=!S.intr&&!S.done;
+$('mvH').textContent=S.done?'Run complete':S.intr?`Checkpoint ${S.cps.length-1} · your move`:S.pause?'Paused':'Running';
+$('mvP').textContent=S.done?'Pick any checkpoint below to rewind and try another line.':S.intr?'Change energy and aim, drag a jet on the map, decide on the gate, then resume.':`Tick ${S.t} of ${T_END}. Next checkpoint at ${Math.min(T_END,(Math.floor(S.t/CP)+1)*CP)}.`;
+$('move').classList.toggle('wait',S.intr);
+const hp=S.P.filter(p=>p.h);$('hq').textContent=hp.length;$('hc').textContent=hp.length?`· mean confidence ${(hp.reduce((a,p)=>a+p.c,0)/hp.length).toFixed(2)}`:'';
+for(const id of['gAll','gHi','gRel','bRes'])$(id).disabled=!S.intr;
+ISL.forEach((i,k)=>{$('eo'+k).textContent=i.e;$('re'+k).disabled=$('ra'+k).disabled=!S.intr});
+$('th').disabled=$('llm').disabled=!S.intr;$('thO').textContent=S.th.toFixed(2);
+$('bud').textContent=`${ISL.reduce((a,i)=>a+i.e,0)} of ${BUD}`;
+$('bRun').textContent=S.pause?'Run':'Pause';$('bRun').disabled=!run;
+$('note').textContent=S.note||'';
+const st=S.st,B=st.br.reduce((a,b)=>a+b,0);
+$('figs').innerHTML=[[st.blocked,'Attacks blocked'],[B,'Breaches'],[st.fp,'Benign blocked'],[st.served,'Benign served'],[hp.length,'Held now']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+const mx=Math.max(1,...st.br);
+$('fun').innerHTML=BK.map((l,k)=>`<div class="fr"><span>${l}</span><div class="tr"><div style="width:${st.br[k]/mx*100}%"></div></div><output>${st.br[k]}</output></div>`).join('');
+let f;if(B<4)f='Too early to call: few attacks have reached the service yet.';else{const k=st.br.indexOf(Math.max(...st.br));f=`${Math.round(st.br[k]/B*100)}% of breaches were “${BK[k].toLowerCase()}”. ${ADV[k]}`}
+if(st.fp>4&&st.fp>st.blocked*.25)f+=` Benign traffic is being blocked too: raise θ or approve less broadly.`;
+$('find').textContent=f;
+for(let k=1;k<6;k++)$('bt'+k).textContent=st.bt[k];
+$('ph').style.left=`${S.t/T_END*100}%`;
+$('cps').innerHTML=S.cps.map((c,n)=>`<button class="cp${n===S.cps.length-1?' cur':''}" data-n="${n}">cp-${String(n).padStart(2,'0')} · t ${c.t} · ${c.h}<small>${c.move?c.move.replace(/[&<>"]/g,''):n===S.cps.length-1?(S.done?'end':'current'):'no move'}</small></button>`).join('');
+if(S.hv){const x=Math.round(S.hv[0]),y=Math.round(S.hv[1]);if(x>0&&x<GW-1&&y>0&&y<GH-1){const i=x+y*GW,a=(u[i+1]-u[i-1])*50,b=(u[i+GW]-u[i-GW])*50,c=(v[i+1]-v[i-1])*50,d=(v[i+GW]-v[i-GW])*50,w=c-b,sh=Math.hypot(a-d,b+c);
+$('ten').innerHTML=[a,b,c,d].map(n=>`<span>${fmt(n)}</span>`).join('');
+$('tenT').textContent=`Spin ${w.toFixed(2)}, shear ${sh.toFixed(2)} at (${x}, ${y}). `+(Math.abs(w)>sh&&Math.abs(w)>.15?'An eddy: slow traffic lingers here.':sh>.15?'A shear layer: the edge of a jet.':'Still water.')}}
+else $('tenT').textContent='Hover over the map to read the flow at a point.'}
+function frame(){if(!S.pause&&!S.intr&&!S.done){for(let k=0;k<S.spd;k++){tick();if(S.t%CP===0||S.t>=T_END){checkpoint();break}}}draw();ui();requestAnimationFrame(frame)}
+function start(d){reset(Number.isFinite(d?.seed)?d.seed:2026);$('seed').value=S.seed;syncCtl();
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)S.pause=true;ui(true);requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>({seed:S.seed}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>

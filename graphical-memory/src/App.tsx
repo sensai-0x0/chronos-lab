@@ -2,6 +2,7 @@ import { MotionConfig } from "framer-motion";
 import { Route, Switch } from "wouter";
 import { TopNav } from "./components/TopNav";
 import { LensProvider } from "./context/LensContext";
+import { CyberPage } from "./pages/CyberPage";
 import { HomePage } from "./pages/HomePage";
 import { MemoryLabPage } from "./pages/MemoryLabPage";
 import { MotifJourneyPage } from "./pages/MotifJourneyPage";
@@ -21,6 +22,7 @@ export function App() {
             <Route path="/journey/:nodeId?" component={MotifJourneyPage} />
             <Route path="/visual-math" component={VisualMathPage} />
             <Route path="/music" component={MusicPage} />
+            <Route path="/cyber" component={CyberPage} />
             <Route path="/vision" component={VisionPage} />
             <Route component={HomePage} />
           </Switch>
