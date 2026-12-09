@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "wouter";
+import { CadenceHarmonograph } from "../components/CadenceHarmonograph";
 import { FormulaMorph } from "../components/FormulaMorph";
 import { LensToggle } from "../components/LensToggle";
 import { VisualMathCanvas } from "../components/VisualMathCanvas";
@@ -87,6 +88,10 @@ export function VisualMathPage() {
             <FormulaMorph translation={selected.translation} />
           </motion.article>
         </AnimatePresence>
+
+        <div className="mt-12">
+          <CadenceHarmonograph />
+        </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6 text-sm text-muted">
           <span>All six lenses share one deterministic temporal clock.</span>
