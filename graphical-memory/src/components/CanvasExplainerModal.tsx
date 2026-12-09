@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
 import { useNavigationDepth } from "../context/NavigationContext";
 import { Tooltip } from "./Tooltip";
 
@@ -10,6 +11,7 @@ const STORAGE_KEY = "chronos-canvas-explainer-dismissed";
  * Floating, draggable canvas explainer modal with top-right `×` button and `Escape` key dismissal.
  */
 export function CanvasExplainerModal() {
+  const [location] = useLocation();
   const { focusMode } = useNavigationDepth();
   const [open, setOpen] = useState(() => {
     try {
@@ -37,7 +39,7 @@ export function CanvasExplainerModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (focusMode) return null;
+  if (focusMode || location !== "/") return null;
 
   return (
     <>
