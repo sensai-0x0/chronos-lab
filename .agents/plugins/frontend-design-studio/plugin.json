@@ -1,0 +1,5 @@
+{
+  "name": "frontend-design-studio",
+  "author": "chronos-lab",
+  "description": "Composite frontend design plugin based on Anthropic's frontend-design skill: interactive style interview, periodic consistency scanning, creative Framer Motion + Tailwind custom UI, and design-contract review."
+}

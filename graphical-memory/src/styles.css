@@ -1,107 +1,77 @@
+@import "tailwindcss";
+
 :root {
   color-scheme: dark;
-  --bg: #05060f;
-  --panel: rgba(14, 17, 36, 0.86);
-  --line: rgba(143, 164, 255, 0.18);
-  --text: #e8ecff;
-  --muted: #9aa3c7;
-  --accent: #5ee7ff;
-  --warm: #ffd36b;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  --bg-void: #05060a;
+  --surface-elevated: #0d1018;
+  --text-primary: #f3f4f8;
+  --text-muted: #8e95a8;
+  --accent-resonance: #e6a84c;
+  --accent-neural: #38bdf8;
+  --border-hairline: #1e2433;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
+@theme {
+  --color-void: var(--bg-void);
+  --color-elevated: var(--surface-elevated);
+  --color-starlight: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-resonance: var(--accent-resonance);
+  --color-neural: var(--accent-neural);
+  --color-hairline: var(--border-hairline);
 
-.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
-
-.masthead {
-  display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--line);
-}
-.masthead h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.masthead p { margin: 0; color: var(--muted); font-size: 0.85rem; }
-.badge {
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--warm);
-  border-radius: 999px;
-  color: var(--warm);
-  font-size: 0.7rem;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-.workspace { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+* {
+  box-sizing: border-box;
+}
 
-.stage { position: relative; min-height: 0; overflow: hidden; }
+html,
+body {
+  margin: 0;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lab & 2D/3D canvas integration */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
 
 .plane-map {
   position: absolute;
-  top: 1rem;
+  top: 5rem;
   left: 1rem;
   margin: 0;
-  background: rgba(8, 10, 24, 0.72);
-  border: 1px solid var(--line);
+  background: rgba(13, 16, 24, 0.78);
+  border: 1px solid var(--border-hairline);
   border-radius: 12px;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
   overflow: hidden;
+  z-index: 10;
 }
-.plane-map figcaption { padding: 0.35rem 0.6rem; font-size: 0.68rem; color: var(--muted); border-top: 1px solid var(--line); }
 
-.sidebar { overflow-y: auto; border-left: 1px solid var(--line); padding: 0.75rem; display: grid; gap: 0.75rem; align-content: start; }
-
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; }
-.panel h2 { margin: 0 0 0.75rem; font-size: 0.9rem; letter-spacing: 0.04em; }
-.panel h3 { margin: 0.9rem 0 0.4rem; font-size: 0.8rem; color: var(--muted); }
-
-.axis { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
-.axis-head { display: flex; justify-content: space-between; font-size: 0.85rem; }
-.axis-head output { font-variant-numeric: tabular-nums; color: var(--accent); }
-.axis input[type="range"] { width: 100%; accent-color: var(--accent); }
-.axis-description { margin: 0.2rem 0 0.3rem; font-size: 0.72rem; color: var(--muted); }
-
-.guide summary { cursor: pointer; font-size: 0.72rem; color: var(--accent); }
-.voice { margin-top: 0.5rem; padding: 0.5rem 0.6rem; border-radius: 8px; font-size: 0.74rem; line-height: 1.45; }
-.voice h4 { margin: 0 0 0.3rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
-.voice p { margin: 0.3rem 0 0; }
-.voice code { display: block; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.7rem; color: var(--accent); white-space: pre-wrap; }
-.voice-professor { background: rgba(94, 231, 255, 0.06); border-left: 2px solid var(--accent); }
-.voice-father { background: rgba(255, 211, 107, 0.07); border-left: 2px solid var(--warm); }
-.voice-father h4 { color: var(--warm); }
-
-.reset, .memory-list button {
-  font: inherit;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  cursor: pointer;
+.plane-map figcaption {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-hairline);
 }
-.reset { margin-top: 0.75rem; width: 100%; }
-.reset:hover, .memory-list button:hover { border-color: var(--accent); }
-.reset:focus-visible, .memory-list button:focus-visible, input:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.disclaimer { margin: 0.6rem 0 0; font-size: 0.68rem; color: var(--muted); }
 
-.memory-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
-.memory-list button { width: 100%; text-align: left; font-size: 0.78rem; display: flex; align-items: center; gap: 0.5rem; }
-.swatch { width: 0.6rem; height: 0.6rem; border-radius: 50%; flex: none; box-shadow: 0 0 6px currentColor; }
-
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; margin: 0; font-size: 0.78rem; }
-.facts dt { color: var(--muted); }
-.facts dd { margin: 0; }
-
-.tooltip { display: grid; gap: 0.15rem; font-size: 0.75rem; }
-.tooltip span { color: var(--muted); }
-
-@media (max-width: 900px) {
-  .workspace { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
-  .sidebar { border-left: none; border-top: 1px solid var(--line); }
+.swatch {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  flex: none;
+  box-shadow: 0 0 8px currentColor;
 }

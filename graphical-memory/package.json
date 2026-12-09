@@ -9,10 +9,13 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "bun test",
-    "test:coverage": "bun test --coverage"
+    "test:coverage": "bun test --coverage",
+    "deploy": "bun run build && wrangler pages deploy dist --project-name chronos-graphical-memory"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "cytoscape": "^3.35.0",
+    "framer-motion": "^15.0.2",
     "graphology": "^0.26.0",
     "graphology-communities-louvain": "^2.0.2",
     "graphology-metrics": "^2.4.2",
@@ -22,7 +25,9 @@
     "react-force-graph-2d": "^1.29.3",
     "react-force-graph-3d": "^1.29.3",
     "sigma": "^4.0.6",
-    "three": "^0.187.0"
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "wouter": "^3.13.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
