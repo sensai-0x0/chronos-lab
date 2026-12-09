@@ -1,6 +1,10 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useCallback, useEffect, useState } from 'react';
 import { ControlPanel } from './controls/ControlPanel';
+import { DictionaryDefinition } from './controls/DictionaryDefinition';
+import { ExploreWalkthrough } from './controls/ExploreWalkthrough';
+import { FloatingHeader } from './controls/FloatingHeader';
 import type { SimulationSettings } from './schemas/simulation';
 import { labStore, useLab } from './stores/lab-store';
 import { Flow } from './visualisation/Flow';
@@ -30,8 +34,33 @@ function Scene({ settings }: { readonly settings: SimulationSettings }) {
 
 export function App() {
   const settings = useLab((s) => s.settings);
+  const [walkthroughOpen, setWalkthroughOpen] = useState(true);
+  const [interactionCount, setInteractionCount] = useState(0);
+
+  const registerInteraction = useCallback(() => {
+    setInteractionCount((c) => c + 1);
+  }, []);
+
+  // Also trigger dictionary display when settings change after initial load
+  useEffect(() => {
+    return labStore.subscribe((state, prev) => {
+      if (state.settings !== prev.settings || state.stream.events.length !== prev.stream.events.length) {
+        setInteractionCount((c) => c + 1);
+      }
+    });
+  }, []);
+
   return (
-    <main className="lab">
+    <main
+      className="lab"
+      onPointerDown={registerInteraction}
+      onWheel={registerInteraction}
+    >
+      <FloatingHeader
+        walkthroughOpen={walkthroughOpen}
+        onToggleWalkthrough={() => setWalkthroughOpen((v) => !v)}
+      />
+
       <Canvas camera={{ position: [0, 1.5, 5], fov: 50 }} dpr={[1, 2]}>
         <color attach="background" args={['#05060a']} />
         <ambientLight intensity={0.4} />
@@ -41,11 +70,10 @@ export function App() {
         <IncidentGlow />
         <OrbitControls enableDamping />
       </Canvas>
+
       <ControlPanel />
-      <aside className="panel about" aria-label="About">
-        <h2>About</h2>
-        {/* To be written by the Chronos Lab group. */}
-      </aside>
+      <ExploreWalkthrough open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />
+      <DictionaryDefinition interactionCount={interactionCount} />
     </main>
   );
 }

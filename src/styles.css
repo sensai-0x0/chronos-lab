@@ -1,37 +1,239 @@
 :root {
   color-scheme: dark;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   color: #e9ecef;
   background: #05060a;
 }
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; height: 100%; }
-.lab { position: relative; height: 100%; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+.lab { position: relative; height: 100%; width: 100%; }
+
 .panel {
   position: absolute;
-  width: 240px;
+  width: 248px;
   padding: 14px 16px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 10px;
-  background: rgb(10 12 20 / 0.72);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 12px;
+  background: rgb(10 12 20 / 0.76);
+  backdrop-filter: blur(10px);
   font-size: 13px;
+  z-index: 20;
 }
-.panel h2 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+.panel h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: #f3f4f8; }
 .controls { top: 16px; left: 16px; }
-.about { right: 16px; bottom: 16px; min-height: 60px; }
 .control { display: grid; gap: 4px; margin-bottom: 10px; }
-.control span { display: flex; justify-content: space-between; color: #adb5bd; }
-.control select, .control input { width: 100%; }
+.control span { display: flex; justify-content: space-between; color: #adb5bd; font-size: 12px; }
+.control select, .control input { width: 100%; accent-color: #ffd43b; }
 .buttons { display: flex; gap: 8px; }
 .buttons button {
   flex: 1;
   padding: 6px 8px;
-  border: 1px solid rgb(255 255 255 / 0.15);
-  border-radius: 6px;
-  background: #1c2030;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 7px;
+  background: #171b29;
   color: inherit;
   cursor: pointer;
+  font-size: 12px;
+  transition: border-color 150ms, background 150ms;
 }
-.buttons button:hover { background: #262b40; }
-.clock { margin: 10px 0 0; color: #868e96; font-variant-numeric: tabular-nums; }
+.buttons button:hover { background: #22283d; border-color: rgb(255 212 59 / 0.45); }
+.clock { margin: 10px 0 0; color: #868e96; font-family: "JetBrains Mono", monospace; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Floating Header */
+.floating-header-zone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.floating-header {
+  pointer-events: auto;
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 9999px;
+  background: rgb(10 12 20 / 0.84);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.55);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+.floating-header.collapsed {
+  transform: translateY(-56px);
+  opacity: 0;
+  pointer-events: none;
+}
+.header-peek {
+  pointer-events: auto;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border: 1px solid rgb(255 212 59 / 0.25);
+  border-radius: 9999px;
+  background: rgb(10 12 20 / 0.72);
+  color: #ffd43b;
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f3f4f8;
+  padding: 0 6px;
+}
+.header-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #ffd43b;
+  box-shadow: 0 0 10px #ffd43b;
+}
+.header-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #adb5bd;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 150ms, border-color 150ms, background 150ms;
+}
+.header-pill:hover { color: #f3f4f8; border-color: rgb(255 255 255 / 0.14); }
+.header-pill.active {
+  background: #ffd43b;
+  color: #05060a;
+  font-weight: 600;
+}
+.header-pill.accent {
+  border-color: rgb(255 212 59 / 0.45);
+  color: #ffd43b;
+}
+.header-pill.accent:hover { background: rgb(255 212 59 / 0.14); }
+
+/* Step-by-step Explore the Art Walkthrough */
+.walkthrough-card {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  width: min(90vw, 340px);
+  padding: 14px 16px;
+  border: 1px solid rgb(255 212 59 / 0.28);
+  border-radius: 14px;
+  background: rgb(10 12 20 / 0.86);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.65);
+  z-index: 30;
+}
+.walkthrough-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #ffd43b;
+  margin-bottom: 6px;
+}
+.walkthrough-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+.walkthrough-body {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #adb5bd;
+}
+.walkthrough-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.walkthrough-btn {
+  padding: 5px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: #171b29;
+  color: #f3f4f8;
+  font-size: 11px;
+  cursor: pointer;
+}
+.walkthrough-btn:hover { border-color: #ffd43b; color: #ffd43b; }
+.walkthrough-btn.primary {
+  background: #ffd43b;
+  border-color: #ffd43b;
+  color: #05060a;
+  font-weight: 600;
+}
+
+/* Scripted Dictionary Definition in Attractor Color (#ffd43b) */
+.dictionary-zone {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 30;
+  max-width: min(88vw, 390px);
+}
+.dictionary-card {
+  padding: 14px 18px;
+  border: 1px solid rgb(255 212 59 / 0.28);
+  border-radius: 14px;
+  background: rgb(10 12 20 / 0.78);
+  backdrop-filter: blur(10px);
+  color: #ffd43b;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  box-shadow: 0 16px 44px rgb(0 0 0 / 0.6);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+.dictionary-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.dictionary-phonetic {
+  font-family: "JetBrains Mono", monospace;
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.78;
+}
+.dictionary-pos {
+  font-size: 15px;
+  opacity: 0.85;
+}
+.dictionary-def {
+  margin: 6px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: #ffe066;
+}
+.dictionary-whisper {
+  padding: 6px 12px;
+  border: 1px solid rgb(255 212 59 / 0.2);
+  border-radius: 9999px;
+  background: rgb(10 12 20 / 0.65);
+  color: rgb(255 212 59 / 0.75);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  cursor: default;
+  backdrop-filter: blur(8px);
+}
