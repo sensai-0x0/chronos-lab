@@ -5,6 +5,7 @@ import { FormulaMorph } from "../components/FormulaMorph";
 import { HomeLensModal } from "../components/HomeLensModal";
 import { LensToggle } from "../components/LensToggle";
 import { MiniConstellation } from "../components/MiniConstellation";
+import { RegimeMap } from "../components/RegimeMap";
 import { TemporalRecallArc } from "../components/TemporalRecallArc";
 import { Tooltip } from "../components/Tooltip";
 import { VisualMathCanvas } from "../components/VisualMathCanvas";
@@ -208,6 +209,11 @@ export function HomePage() {
             </div>
           </motion.div>
         </AnimatePresence>
+      </section>
+
+      {/* CHAPTER 1B: Founding Direction — Order, Edge of Chaos, Chaos + Glossary */}
+      <section className="mx-auto max-w-5xl border-t border-hairline px-6 py-16">
+        <RegimeMap />
       </section>
 
       {/* CHAPTER 2: Six Visual Math Lenses (Interactive Inline Canvas + FormulaMorph) */}

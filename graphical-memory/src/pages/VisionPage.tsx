@@ -3,6 +3,7 @@ import { useState } from "react";
 import { LensToggle } from "../components/LensToggle";
 import { useLens } from "../context/LensContext";
 import { MEMORY_DIMENSIONS, VISION_TESTAMENT } from "../data/chronos-content";
+import { SEVEN_PRINCIPLES, WONDER_REFLECTIONS } from "../data/founding-content";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
 
@@ -109,6 +110,44 @@ export function VisionPage() {
               </motion.div>
             )}
           </AnimatePresence>
+        </section>
+
+        <section className="space-y-4 border-t border-hairline pt-7">
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs text-neural">Chronos Lab founding principles</p>
+            <h2 className="font-display text-xl font-semibold sm:text-2xl">Seven rules for honest instruments</h2>
+          </div>
+          <div className="grid gap-3">
+            {SEVEN_PRINCIPLES.map((p) => (
+              <div key={p.number} className="flex gap-3.5 rounded-xl border border-hairline bg-elevated p-4">
+                <span className="font-mono text-xs text-resonance">{p.number}</span>
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-starlight">{p.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{p.detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4 border-t border-hairline pt-7">
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs text-resonance">Wonder Gallery · Breathe in for four, out for six</p>
+            <h2 className="font-display text-xl font-semibold sm:text-2xl">Contemplative mathematics</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {WONDER_REFLECTIONS.map((w) => (
+              <div key={w.title} className="flex flex-col justify-between rounded-xl border border-hairline bg-elevated p-4">
+                <div>
+                  <h3 className="font-display text-sm font-medium text-starlight">{w.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">{w.phenomenon}</p>
+                </div>
+                <p className="mt-3 border-t border-hairline pt-2.5 text-xs italic text-resonance">
+                  &ldquo;{w.question}&rdquo;
+                </p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="space-y-4 border-t border-hairline pt-7">
