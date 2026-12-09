@@ -6,7 +6,8 @@ interface DictionaryEntry {
   readonly word: string;
   readonly phonetic: string;
   readonly partOfSpeech: string;
-  readonly definition: string;
+  readonly mathematics: string;
+  readonly realLife: string;
 }
 
 const ATTRACTOR_DICTIONARY: Readonly<Record<AttractorName, DictionaryEntry>> = {
@@ -14,22 +15,28 @@ const ATTRACTOR_DICTIONARY: Readonly<Record<AttractorName, DictionaryEntry>> = {
     word: 'Lorenz attractor',
     phonetic: '/ləˈrɛnts/',
     partOfSpeech: 'n.',
-    definition:
+    mathematics:
       'a twin-winged deterministic flow whose nearby trajectories diverge exponentially yet remain bound within one luminous form.',
+    realLife:
+      'like weather or a fluttering butterfly: exact nature that stays wildly unpredictable yet always traces the same familiar shape.',
   },
   rossler: {
     word: 'Rössler attractor',
     phonetic: '/ˈrœslɐ/',
     partOfSpeech: 'n.',
-    definition:
+    mathematics:
       'a continuous spiral manifold that folds gently upon itself, revealing chaos in its simplest three-dimensional ribbon.',
+    realLife:
+      'like cream folded endlessly into coffee—one smooth spiral that never quite repeats the same swirl twice.',
   },
   aizawa: {
     word: 'Aizawa attractor',
     phonetic: '/aɪˈzɑːwə/',
     partOfSpeech: 'n.',
-    definition:
+    mathematics:
       'a toroidal dynamical system weaving polar filaments around a spherical core before sweeping back through its axis.',
+    realLife:
+      'like smoke rings breathing around a glowing lantern, looping outward and returning through the centre.',
   },
 };
 
@@ -39,31 +46,36 @@ const VIEW_DICTIONARY: Readonly<Record<VisualisationName, DictionaryEntry>> = {
     word: 'Manifold',
     phonetic: '/ˈmænɪfoʊld/',
     partOfSpeech: 'n.',
-    definition: 'a curved topological space that resembles flat Euclidean ground at every intimate point.',
+    mathematics: 'a curved topological space that resembles flat Euclidean ground at every intimate point.',
+    realLife: 'like Earth’s horizon—flat wherever your feet stand, yet curved into a sphere when you step back.',
   },
   weave: {
     word: 'Weave (Kuramoto)',
     phonetic: '/wiːv/',
     partOfSpeech: 'v.',
-    definition: 'to couple independent oscillators until their private rhythms lock into a single shared phase.',
+    mathematics: 'to couple independent oscillators until their private rhythms lock into a single shared phase.',
+    realLife: 'like fireflies in a dark clearing or a band locking into the groove without a conductor.',
   },
   surface: {
     word: 'Surface',
     phonetic: '/ˈsɜːrfɪs/',
     partOfSpeech: 'n.',
-    definition: 'a continuous two-dimensional wave field whose elevation encodes evolving temporal energy.',
+    mathematics: 'a continuous two-dimensional wave field whose elevation encodes evolving temporal energy.',
+    realLife: 'like ripples crossing a still pond when two pebbles land side by side.',
   },
   flow: {
     word: 'Vector Flow',
     phonetic: '/floʊ/',
     partOfSpeech: 'n.',
-    definition: 'an invisible current of directional velocities guiding every particle along smooth phase curves.',
+    mathematics: 'an invisible current of directional velocities guiding every particle along smooth phase curves.',
+    realLife: 'like leaves drifting down a winding river past rocks and quiet eddies.',
   },
   particles: {
     word: 'Particle Field',
     phonetic: '/ˈpɑːrtɪkəl/',
     partOfSpeech: 'n.',
-    definition: 'thousands of independent points advecting together to make hidden dynamical geometry visible.',
+    mathematics: 'thousands of independent points advecting together to make hidden dynamical geometry visible.',
+    realLife: 'like starlings murmuring across an evening sky, making invisible wind currents visible.',
   },
 };
 
@@ -74,13 +86,14 @@ interface DictionaryDefinitionProps {
 }
 
 /**
- * Displays a Dictionary-style definition in scripted italic font matching the attractor's #ffd43b gold.
- * Appears automatically after the first interaction (up to 2 times), then rests quietly unless hovered.
+ * Displays a Dictionary-style definition in scripted italic font matching the attractor's #ffd43b gold,
+ * with a toggle for `In real life` vs `In mathematics`.
  */
 export function DictionaryDefinition({ interactionCount }: DictionaryDefinitionProps) {
   const settings = useLab((s) => s.settings);
   const [autoVisible, setAutoVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [realLifeMode, setRealLifeMode] = useState(false);
   const shownCountRef = useRef(0);
   const hideTimerRef = useRef<number | null>(null);
 
@@ -119,12 +132,22 @@ export function DictionaryDefinition({ interactionCount }: DictionaryDefinitionP
     >
       {visible ? (
         <div className="dictionary-card" role="status" aria-live="polite">
-          <div className="dictionary-head">
-            <span>{entry.word}</span>
-            <span className="dictionary-phonetic">{entry.phonetic}</span>
-            <span className="dictionary-pos">{entry.partOfSpeech}</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div className="dictionary-head">
+              <span>{entry.word}</span>
+              <span className="dictionary-phonetic">{entry.phonetic}</span>
+              <span className="dictionary-pos">{entry.partOfSpeech}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRealLifeMode((v) => !v)}
+              className="walkthrough-btn"
+              style={{ fontStyle: 'normal', fontFamily: 'Inter, sans-serif', fontSize: '10px', flexShrink: 0 }}
+            >
+              {realLifeMode ? 'In real life' : 'In mathematics'}
+            </button>
           </div>
-          <p className="dictionary-def">{entry.definition}</p>
+          <p className="dictionary-def">{realLifeMode ? entry.realLife : entry.mathematics}</p>
         </div>
       ) : (
         <div className="dictionary-whisper">

@@ -63,26 +63,31 @@ const OBSERVATORY_ROUTES: readonly ObservatoryRoute[] = [
   },
 ];
 
-const ATTRACTOR_ENTRIES: Readonly<Record<AttractorKind, { readonly label: string; readonly phonetic: string; readonly def: string }>> = {
+const ATTRACTOR_ENTRIES: Readonly<
+  Record<AttractorKind, { readonly label: string; readonly phonetic: string; readonly math: string; readonly realLife: string }>
+> = {
   lorenz: {
     label: "Lorenz attractor",
     phonetic: "/ləˈrɛnts/",
-    def: "a twin-winged deterministic flow whose nearby trajectories diverge exponentially yet remain bound within one luminous form.",
+    math: "a twin-winged deterministic flow whose nearby trajectories diverge exponentially yet remain bound within one luminous form.",
+    realLife: "like weather or a fluttering butterfly: exact nature that stays wildly unpredictable yet always traces the same familiar shape.",
   },
   rossler: {
     label: "Rössler attractor",
     phonetic: "/ˈrœslɐ/",
-    def: "a continuous spiral manifold that folds gently upon itself, revealing chaos in its simplest three-dimensional ribbon.",
+    math: "a continuous spiral manifold that folds gently upon itself, revealing chaos in its simplest three-dimensional ribbon.",
+    realLife: "like cream folded endlessly into coffee—one smooth spiral that never quite repeats the same swirl twice.",
   },
   aizawa: {
     label: "Aizawa attractor",
     phonetic: "/aɪˈzɑːwə/",
-    def: "a toroidal dynamical system weaving polar filaments around a spherical core before sweeping back through its axis.",
+    math: "a toroidal dynamical system weaving polar filaments around a spherical core before sweeping back through its axis.",
+    realLife: "like smoke rings breathing around a glowing lantern, looping outward and returning through the centre.",
   },
 };
 
 export function HomePage() {
-  const { lens } = useLens();
+  const { lens, setLens } = useLens();
   const [attractor, setAttractor] = useState<AttractorKind>("lorenz");
   const [speed, setSpeed] = useState(1.2);
   const [wingsOpen, setWingsOpen] = useState(false);
@@ -281,12 +286,24 @@ export function HomePage() {
             className="rounded-xl border border-[#ffd43b]/30 bg-elevated/80 px-4 py-3 text-[#ffd43b] shadow-xl backdrop-blur-md"
             style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }}
           >
-            <div className="flex items-baseline gap-2 text-lg font-semibold">
-              <span>{entry.label}</span>
-              <span className="font-mono text-[10px] not-italic opacity-75">{entry.phonetic}</span>
-              <span className="text-sm opacity-85">n.</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2 text-lg font-semibold">
+                <span>{entry.label}</span>
+                <span className="font-mono text-[10px] not-italic opacity-75">{entry.phonetic}</span>
+                <span className="text-sm opacity-85">n.</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLens(lens === "real-life" ? "mathematics" : "real-life")}
+                style={{ fontStyle: "normal" }}
+                className="rounded-full border border-[#ffd43b]/35 bg-void/70 px-2.5 py-0.5 font-mono text-[10px] text-[#ffd43b] hover:border-[#ffd43b]"
+              >
+                {lens === "real-life" ? "In real life" : "In mathematics"}
+              </button>
             </div>
-            <p className="mt-1 text-base leading-snug text-[#ffe066]">{entry.def}</p>
+            <p className="mt-1 text-base leading-snug text-[#ffe066]">
+              {lens === "real-life" ? entry.realLife : entry.math}
+            </p>
           </motion.div>
         ) : (
           <div

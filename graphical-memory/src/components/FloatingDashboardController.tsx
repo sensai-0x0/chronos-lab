@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
+import { AmbientAscentPlayer } from "../audio/ambient-ascent";
 import { useLens, type ExplanationLens } from "../context/LensContext";
 import { useNavigationDepth } from "../context/NavigationContext";
 import { Tooltip } from "./Tooltip";
@@ -128,8 +129,32 @@ export function FloatingDashboardController() {
 
   const [memoryDrawerOpen, setMemoryDrawerOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [toastLens, setToastLens] = useState<ExplanationLens | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const ambientRef = useRef<AmbientAscentPlayer | null>(null);
+
+  const isOscilloscopePage = location === "/music";
+
+  useEffect(() => {
+    const player = new AmbientAscentPlayer();
+    ambientRef.current = player;
+    return () => {
+      player.dispose();
+      ambientRef.current = null;
+    };
+  }, []);
+
+  // Play continuous 2-minute Brian Eno - An Ending (Ascent) ambient stream on any page EXCEPT /music (Oscilloscope)
+  useEffect(() => {
+    const player = ambientRef.current;
+    if (!player) return;
+    if (soundOn && !isOscilloscopePage) {
+      player.start();
+    } else {
+      player.stop();
+    }
+  }, [soundOn, isOscilloscopePage]);
 
   const viewInfo = infoForLocation(location);
 
@@ -301,6 +326,28 @@ export function FloatingDashboardController() {
                 }`}
               >
                 Memory Types
+              </button>
+            </Tooltip>
+
+            {/* Ambient Sound Toggle (paused automatically on /music Oscilloscope page) */}
+            <Tooltip
+              content={
+                isOscilloscopePage
+                  ? "Ambient Ascent pauses on the Oscilloscope page"
+                  : "Play continuous 2-minute An Ending (Ascent) ambient sound"
+              }
+            >
+              <button
+                type="button"
+                onClick={() => setSoundOn((v) => !v)}
+                aria-pressed={soundOn}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  soundOn && !isOscilloscopePage
+                    ? "border-resonance bg-resonance text-void"
+                    : "border-hairline bg-void/60 text-starlight hover:border-neural"
+                }`}
+              >
+                {soundOn ? (isOscilloscopePage ? "Sound: Paused" : "Sound: On") : "Sound: Off"}
               </button>
             </Tooltip>
 

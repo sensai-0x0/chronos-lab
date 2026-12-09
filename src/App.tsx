@@ -2,7 +2,7 @@ import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
-import { HarmonicDrone } from './audio/harmonic-drone';
+import { AmbientAscentPlayer } from './audio/ambient-ascent';
 import { ControlPanel } from './controls/ControlPanel';
 import { ChronosIntroModal } from './controls/ChronosIntroModal';
 import { DictionaryDefinition } from './controls/DictionaryDefinition';
@@ -77,7 +77,7 @@ export function App() {
   const [activePreset, setActivePreset] = useState<GalleryPreset>(GALLERY_PRESETS[0]!);
   const [poseKey, setPoseKey] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
-  const droneRef = useRef<HarmonicDrone | null>(null);
+  const ambientRef = useRef<AmbientAscentPlayer | null>(null);
 
   // Display 4D Chronos scripted-definition modal 3 seconds after first load
   useEffect(() => {
@@ -92,29 +92,23 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const drone = new HarmonicDrone();
-    droneRef.current = drone;
+    const ambient = new AmbientAscentPlayer();
+    ambientRef.current = ambient;
     return () => {
-      drone.dispose();
-      droneRef.current = null;
+      ambient.dispose();
+      ambientRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    const drone = droneRef.current;
-    if (!drone) return;
+    const ambient = ambientRef.current;
+    if (!ambient) return;
     if (soundOn) {
-      drone.start(activePreset.baseHz, settings.timeScale, settings.coupling);
+      ambient.start();
     } else {
-      drone.stop();
+      ambient.stop();
     }
-  }, [soundOn]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (soundOn) {
-      droneRef.current?.update(activePreset.baseHz, settings.timeScale, settings.coupling);
-    }
-  }, [soundOn, activePreset.baseHz, settings.timeScale, settings.coupling]);
+  }, [soundOn]);
 
   // Also trigger dictionary display when settings change after initial load
   useEffect(() => {
