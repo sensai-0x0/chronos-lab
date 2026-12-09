@@ -151,6 +151,12 @@ export function FloatingDashboardController() {
     };
   }, []);
 
+  useEffect(() => {
+    const onToggle = () => setSoundOn((v) => !v);
+    window.addEventListener("chronos-toggle-ambient", onToggle);
+    return () => window.removeEventListener("chronos-toggle-ambient", onToggle);
+  }, []);
+
   // Play continuous 2-minute Brian Eno - An Ending (Ascent) ambient stream on any page EXCEPT /music (Oscilloscope)
   useEffect(() => {
     const player = ambientRef.current;
@@ -160,6 +166,7 @@ export function FloatingDashboardController() {
     } else {
       player.stop();
     }
+    window.dispatchEvent(new CustomEvent("chronos-ambient-state", { detail: soundOn }));
   }, [soundOn, isOscilloscopePage]);
 
   const viewInfo = infoForLocation(location);

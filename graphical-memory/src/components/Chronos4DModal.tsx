@@ -9,13 +9,22 @@ interface Chronos4DModalProps {
   readonly onStartJourney: () => void;
   readonly onViewVision: () => void;
   readonly onClose: () => void;
+  readonly soundOn: boolean;
+  readonly onToggleSound: () => void;
 }
 
 /**
  * Appears after the arrival montage & fade-to-black with an evocative title,
  * scripted `chronos` definition, 4D space-time tesseract, and exploration options.
  */
-export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: Chronos4DModalProps) {
+export function Chronos4DModal({
+  open,
+  onStartJourney,
+  onViewVision,
+  onClose,
+  soundOn,
+  onToggleSound,
+}: Chronos4DModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -48,8 +57,7 @@ export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: 
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#05060A";
-      ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
 
       time += 0.016;
       const verts = projectTesseract4D(time);
@@ -93,7 +101,7 @@ export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-void/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-void/30 p-4 backdrop-blur-xl"
           role="dialog"
           aria-modal="true"
           aria-labelledby="gm-chronos-def"
@@ -103,7 +111,7 @@ export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: 
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 8 }}
             transition={SPRING}
-            className="relative w-full max-w-lg rounded-2xl border border-[#ffd43b]/40 bg-elevated/95 p-6 shadow-[0_28px_90px_rgba(0,0,0,0.8)]"
+            className="relative w-full max-w-lg rounded-2xl border border-[#ffd43b]/20 bg-elevated/30 p-6 backdrop-blur-md shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
           >
             <button
               type="button"
@@ -115,11 +123,11 @@ export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: 
             </button>
 
             <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }} className="text-[#ffd43b]">
-              <p className="mb-1 text-sm tracking-wide text-starlight/80">
+              <p className="mb-1 text-sm tracking-wide text-starlight/85">
                 Bringing the magic back…
               </p>
               <h2 className="mb-2 font-display text-xl font-semibold not-italic text-starlight">
-                Time, Remembered in Four Dimensions
+                Where Science, Technology &amp; Art Converge
               </h2>
               <p id="gm-chronos-def" className="text-2xl font-semibold">
                 chronos{" "}
@@ -127,16 +135,16 @@ export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: 
                 <span className="text-lg opacity-85">n.</span>
               </p>
               <p className="mt-1 text-lg leading-snug text-[#ffe066]">
-                measured, sequential time; the fourth axis along which every living pattern unfolds, remembers, and
-                transforms.
+                measured, sequential time; the fourth axis along which mathematics, living systems, and art unfold in
+                motion.
               </p>
-              <p className="mt-2 font-sans text-xs not-italic leading-relaxed text-muted">
-                Every orbit, wave, and memory trace here is a living witness to the passage of time—built to serve the
-                irreducibly human experience of Life.
+              <p className="mt-2 font-sans text-xs not-italic leading-relaxed text-starlight/75">
+                Built for the wonder of seeing equations breathe as light and sound—where the rigor of Science and
+                Technology becomes the beauty of Art.
               </p>
             </div>
 
-            <div className="relative mt-4 overflow-hidden rounded-xl border border-hairline bg-void">
+            <div className="relative mt-4 overflow-hidden rounded-xl border border-[#ffd43b]/20 bg-void/15">
               <canvas
                 ref={canvasRef}
                 className="block h-52 w-full"
@@ -150,8 +158,16 @@ export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: 
             <div className="mt-4 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
+                onClick={onToggleSound}
+                aria-pressed={soundOn}
+                className="rounded-full border border-[#ffd43b]/30 bg-void/40 px-4 py-2 text-xs text-[#ffd43b] hover:border-[#ffd43b]"
+              >
+                {soundOn ? "Sound: An Ending (On)" : "Listen: An Ending"}
+              </button>
+              <button
+                type="button"
                 onClick={onClose}
-                className="rounded-full border border-hairline bg-void px-4 py-2 text-xs text-muted hover:text-starlight"
+                className="rounded-full border border-hairline bg-void/45 px-4 py-2 text-xs text-starlight/80 hover:text-starlight"
               >
                 Free Explore
               </button>

@@ -97,6 +97,20 @@ export function HomePage() {
   const [journeyStep, setJourneyStep] = useState(0);
   const [visionStageOpen, setVisionStageOpen] = useState(false);
   const [interactions, setInteractions] = useState(0);
+  const [ambientOn, setAmbientOn] = useState(false);
+
+  useEffect(() => {
+    const onAmbient = (e: Event) => {
+      const custom = e as CustomEvent<boolean>;
+      if (typeof custom.detail === "boolean") setAmbientOn(custom.detail);
+    };
+    window.addEventListener("chronos-ambient-state", onAmbient);
+    return () => window.removeEventListener("chronos-ambient-state", onAmbient);
+  }, []);
+
+  const toggleAmbient = useCallback(() => {
+    window.dispatchEvent(new CustomEvent("chronos-toggle-ambient"));
+  }, []);
 
   // Deterministic arrival montage (Lorenz -> Rössler -> Aizawa) -> fade to black -> Chronos 4D modal
   useEffect(() => {
@@ -105,18 +119,18 @@ export function HomePage() {
 
     const tick = (now: number) => {
       const s = (now - start) / 1000;
-      if (s < 1.8) {
+      if (s < 3.5) {
         setAttractor("lorenz");
-        setMontageCaption("Lorenz Butterfly · Where deterministic chaos takes wing…");
-      } else if (s < 3.6) {
+        setMontageCaption("Lorenz Butterfly · Where Science and Art take wing…");
+      } else if (s < 7.0) {
         setAttractor("rossler");
         setMontageCaption("Rössler Ribbon · Folding time into luminous spirals…");
-      } else if (s < 5.2) {
+      } else if (s < 10.5) {
         setAttractor("aizawa");
         setMontageCaption("Aizawa Torus · Currents weaving through four-dimensional space…");
-      } else if (s < 6.2) {
+      } else if (s < 12.5) {
         setPhase("fade-to-black");
-        const t = (s - 5.2) / 1.0;
+        const t = (s - 10.5) / 2.0;
         setBlackoutOpacity(Math.sin(t * Math.PI));
       } else {
         setAttractor("lorenz");
@@ -185,15 +199,26 @@ export function HomePage() {
           setPhase("free");
           setVisionStageOpen(true);
         }}
+        soundOn={ambientOn}
+        onToggleSound={toggleAmbient}
       />
 
-      {/* Arrival montage caption + skip */}
+      {/* Arrival montage caption + ambient sound + skip */}
       {(phase === "montage" || phase === "fade-to-black") && (
         <div
-          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#ffd43b]/30 bg-elevated/85 px-4 py-1.5 text-sm text-[#ffd43b] backdrop-blur-md"
+          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#ffd43b]/30 bg-elevated/65 px-4 py-1.5 text-sm text-[#ffd43b] backdrop-blur-md"
           style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }}
         >
           <span>{montageCaption}</span>
+          <button
+            type="button"
+            onClick={toggleAmbient}
+            aria-pressed={ambientOn}
+            style={{ fontStyle: "normal" }}
+            className="rounded-full border border-[#ffd43b]/30 bg-void/60 px-2.5 py-0.5 font-mono text-[10px] text-[#ffd43b] hover:border-[#ffd43b]"
+          >
+            {ambientOn ? "Sound: On" : "Listen: An Ending"}
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -202,7 +227,7 @@ export function HomePage() {
               setPhase("modal");
             }}
             style={{ fontStyle: "normal" }}
-            className="rounded-full border border-hairline bg-void px-2.5 py-0.5 font-mono text-[10px] text-muted hover:text-starlight"
+            className="rounded-full border border-hairline bg-void/60 px-2.5 py-0.5 font-mono text-[10px] text-muted hover:text-starlight"
           >
             Skip
           </button>

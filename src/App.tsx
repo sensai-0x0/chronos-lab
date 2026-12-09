@@ -198,10 +198,18 @@ export function App() {
         <OrbitControls enableDamping />
       </Canvas>
 
-      {/* Arrival montage caption + skip */}
+      {/* Arrival montage caption + ambient sound + skip */}
       {isIntro && (
         <div className="montage-caption-bar">
           <span>{montageCaption}</span>
+          <button
+            type="button"
+            onClick={() => setSoundOn((v) => !v)}
+            className="walkthrough-btn"
+            aria-pressed={soundOn}
+          >
+            {soundOn ? 'Sound: An Ending (On)' : 'Listen: An Ending'}
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -245,6 +253,8 @@ export function App() {
           setPhase('free');
           setVisionOpen(true);
         }}
+        soundOn={soundOn}
+        onToggleSound={() => setSoundOn((v) => !v)}
       />
 
       <VisionOverlay open={visionOpen} onClose={() => setVisionOpen(false)} />

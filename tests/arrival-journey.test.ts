@@ -8,13 +8,13 @@ import {
 } from '../src/temporal/arrival-journey';
 
 describe('deterministic arrival montage and fixed journey', () => {
-  test('walks through montage frames, fades to black, then opens modal', () => {
-    expect(resolveArrivalState(0.5).phase).toBe('montage');
-    expect(resolveArrivalState(0.5).frame.id).toBe('lorenz');
+  test('walks slowly through montage frames, fades to black, then opens modal', () => {
+    expect(resolveArrivalState(1.0).phase).toBe('montage');
+    expect(resolveArrivalState(1.0).frame.id).toBe('lorenz');
 
-    expect(resolveArrivalState(2.0).frame.id).toBe('rossler');
-    expect(resolveArrivalState(3.5).frame.id).toBe('weave');
-    expect(resolveArrivalState(5.2).frame.id).toBe('aizawa');
+    expect(resolveArrivalState(4.5).frame.id).toBe('rossler');
+    expect(resolveArrivalState(8.0).frame.id).toBe('weave');
+    expect(resolveArrivalState(11.5).frame.id).toBe('aizawa');
 
     const blackout = resolveArrivalState((MONTAGE_END_SEC + FADE_TO_BLACK_END_SEC) / 2);
     expect(blackout.phase).toBe('fade-to-black');

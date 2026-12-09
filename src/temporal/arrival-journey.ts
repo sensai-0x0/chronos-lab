@@ -27,37 +27,37 @@ export const MONTAGE_FRAMES: readonly MontageFrame[] = [
     label: 'Lorenz Butterfly',
     caption: 'Where deterministic chaos takes wing…',
     startSec: 0,
-    endSec: 1.6,
-    settings: { visualisation: 'orbit', attractor: 'lorenz', timeScale: 1.6, coupling: 1.5 },
+    endSec: 3.5,
+    settings: { visualisation: 'orbit', attractor: 'lorenz', timeScale: 0.75, coupling: 1.5 },
   },
   {
     id: 'rossler',
     label: 'Rössler Ribbon',
     caption: 'Folding time into luminous spirals…',
-    startSec: 1.6,
-    endSec: 3.2,
-    settings: { visualisation: 'orbit', attractor: 'rossler', timeScale: 1.8, coupling: 1.2 },
+    startSec: 3.5,
+    endSec: 7.0,
+    settings: { visualisation: 'orbit', attractor: 'rossler', timeScale: 0.85, coupling: 1.2 },
   },
   {
     id: 'weave',
     label: 'Kuramoto Fireflies',
     caption: 'Independent rhythms locking into one pulse…',
-    startSec: 3.2,
-    endSec: 4.8,
-    settings: { visualisation: 'weave', coupling: 3.8, timeScale: 1.3, oscillators: 96 },
+    startSec: 7.0,
+    endSec: 10.5,
+    settings: { visualisation: 'weave', coupling: 3.8, timeScale: 0.7, oscillators: 96 },
   },
   {
     id: 'aizawa',
     label: 'Aizawa Torus',
     caption: 'Currents weaving through four-dimensional space…',
-    startSec: 4.8,
-    endSec: 6.2,
-    settings: { visualisation: 'flow', attractor: 'aizawa', timeScale: 1.5, coupling: 2.0 },
+    startSec: 10.5,
+    endSec: 14.0,
+    settings: { visualisation: 'flow', attractor: 'aizawa', timeScale: 0.8, coupling: 2.0 },
   },
 ];
 
-export const MONTAGE_END_SEC = 6.2;
-export const FADE_TO_BLACK_END_SEC = 7.2;
+export const MONTAGE_END_SEC = 14.0;
+export const FADE_TO_BLACK_END_SEC = 16.0;
 
 export const FIXED_JOURNEY_STEPS: readonly FixedJourneyStep[] = [
   {

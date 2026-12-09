@@ -6,6 +6,8 @@ interface ChronosIntroModalProps {
   readonly onStartJourney: () => void;
   readonly onViewVision: () => void;
   readonly onClose: () => void;
+  readonly soundOn: boolean;
+  readonly onToggleSound: () => void;
 }
 
 /**
@@ -17,6 +19,8 @@ export function ChronosIntroModal({
   onStartJourney,
   onViewVision,
   onClose,
+  soundOn,
+  onToggleSound,
 }: ChronosIntroModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -50,8 +54,7 @@ export function ChronosIntroModal({
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = '#05060a';
-      ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
 
       time += 0.016;
       const verts = projectTesseract4D(time);
@@ -105,19 +108,19 @@ export function ChronosIntroModal({
         <div className="chronos-script-header">
           <p className="chronos-announcement">Bringing the magic back…</p>
           <h2 id="chronos-def-title" className="chronos-modal-headline">
-            Time, Remembered in Four Dimensions
+            Where Science, Technology &amp; Art Converge
           </h2>
           <p className="chronos-script-word-line">
             chronos <span className="chronos-script-phonetic">/ˈkrɒnɒs/</span>{' '}
             <span className="chronos-script-pos">n.</span>
           </p>
           <p className="chronos-script-def">
-            measured, sequential time; the fourth axis along which every living pattern unfolds, remembers, and
-            transforms.
+            measured, sequential time; the fourth axis along which mathematics, living systems, and art unfold in
+            motion.
           </p>
           <p className="chronos-vision-bridge">
-            Every orbit, wave, and memory trace here is a living witness to the passage of time—built to serve the
-            irreducibly human experience of Life.
+            Built for the wonder of seeing equations breathe as light and sound—where the rigor of Science and
+            Technology becomes the beauty of Art.
           </p>
         </div>
 
@@ -131,6 +134,14 @@ export function ChronosIntroModal({
         </div>
 
         <div className="chronos-modal-footer">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            className="walkthrough-btn"
+            aria-pressed={soundOn}
+          >
+            {soundOn ? 'Sound: An Ending (On)' : 'Listen: An Ending'}
+          </button>
           <button type="button" onClick={onClose} className="walkthrough-btn">
             Free Explore
           </button>
