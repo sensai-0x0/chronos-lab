@@ -6,8 +6,8 @@ import {
   LINK_DISTANCE_BY_LAYER,
   NODE_VALUE_BY_LAYER,
   bloomOffset,
-  eraPositions,
   eraUnit,
+  linearEraPositions,
 } from "../../mathematics/journey-layout";
 import { createPulseScheduler, type TransformationKey } from "../../mathematics/transformations";
 import { eraIds, journeyView, type JourneyViewLink, type JourneyViewNode } from "../../journey/graph";
@@ -38,12 +38,12 @@ export interface MotifGraph3DProps {
 }
 
 const PULSE_SEED = 20261209;
-const OVERVIEW = { position: { x: 520, y: 300, z: 980 }, lookAt: { x: 60, y: 30, z: 0 } } as const;
-const FOCUS_DISTANCE = [300, 210, 170, 140] as const;
-const LABEL_HEIGHT = [8, 6, 4.5, 3.6] as const;
-const FLY_MS = 1400;
+const OVERVIEW = { position: { x: 0, y: 110, z: 760 }, lookAt: { x: 0, y: 0, z: 0 } } as const;
+const FOCUS_DISTANCE = [260, 190, 155, 130] as const;
+const LABEL_HEIGHT = [7.5, 5.5, 4.2, 3.4] as const;
+const FLY_MS = 1200;
 const LAYER_NAMES = ["Era-shifter", "Motif", "Detail", "Trace"] as const;
-const BLOOM = { bloomStrength: 0.85, bloomRadius: 0.5, bloomThreshold: 0.22 } as const;
+const BLOOM = { bloomStrength: 0.32, bloomRadius: 0.42, bloomThreshold: 0.52 } as const;
 const FOCUS_LABEL = "#dfe3ee";
 
 function shortTitle(title: string, max = 38): string {
@@ -61,7 +61,7 @@ export function MotifGraph3D(props: MotifGraph3DProps) {
   const labels = useMemo(() => createLabelCache(), []);
 
   const eraCount = useMemo(() => eraIds(graph).length, [graph]);
-  const arc = useMemo(() => eraPositions(eraCount), [eraCount]);
+  const arc = useMemo(() => linearEraPositions(eraCount), [eraCount]);
   const view = useMemo(() => journeyView(graph, focusId), [graph, focusId]);
 
   // Reuse node objects so nodes already on screen keep their positions when the view changes.
@@ -113,7 +113,7 @@ export function MotifGraph3D(props: MotifGraph3DProps) {
     if (!fg || arc.length < 2) return;
     const curve = new CatmullRomCurve3(arc.map((p) => new Vector3(p.x, p.y, p.z)));
     const geometry = new BufferGeometry().setFromPoints(curve.getPoints(480));
-    const material = new LineBasicMaterial({ color: "#3a4560", transparent: true, opacity: 0.7 });
+    const material = new LineBasicMaterial({ color: "#2d374e", transparent: true, opacity: 0.45 });
     const spine = new Line(geometry, material);
     fg.scene().add(spine);
     return () => {

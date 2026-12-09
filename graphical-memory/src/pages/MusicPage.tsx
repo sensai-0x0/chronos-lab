@@ -11,7 +11,7 @@ export function MusicPage() {
   const { lens } = useLens();
 
   return (
-    <div className="min-h-screen bg-void px-6 pt-28 pb-20 text-starlight">
+    <div className="min-h-screen bg-void px-6 pt-20 pb-16 text-starlight">
       <div className="mx-auto max-w-4xl space-y-10">
         <motion.header initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={SPRING} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

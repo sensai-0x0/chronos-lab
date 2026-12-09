@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "wouter";
 import { FormulaMorph } from "../components/FormulaMorph";
+import { HomeLensModal } from "../components/HomeLensModal";
 import { LensToggle } from "../components/LensToggle";
 import { MiniConstellation } from "../components/MiniConstellation";
 import { TemporalRecallArc } from "../components/TemporalRecallArc";
@@ -16,6 +17,7 @@ import {
 } from "../data/chronos-content";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
+const HOME_MODAL_KEY = "chronos-home-lens-intro-seen";
 
 export function HomePage() {
   const { lens } = useLens();
@@ -23,6 +25,22 @@ export function HomePage() {
   const [activeModeId, setActiveModeId] = useState(VISUAL_MATH_MODES[0]!.id);
   const [activeDimId, setActiveDimId] = useState("systems-of-memory");
   const [tempo, setTempo] = useState(1.0);
+  const [introOpen, setIntroOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem(HOME_MODAL_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+
+  const closeIntro = useCallback(() => {
+    setIntroOpen(false);
+    try {
+      window.localStorage.setItem(HOME_MODAL_KEY, "1");
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const activeDiscipline = CONFLUENCE_DISCIPLINES.find((d) => d.id === activeDisciplineId) ?? CONFLUENCE_DISCIPLINES[0]!;
   const activeMode = VISUAL_MATH_MODES.find((m) => m.id === activeModeId) ?? VISUAL_MATH_MODES[0]!;
@@ -30,8 +48,10 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen bg-void text-starlight">
-      {/* HERO: Kinetic Blank Canvas */}
-      <section className="relative flex min-h-[92vh] items-center overflow-hidden pt-28 pb-16">
+      <HomeLensModal open={introOpen} onClose={closeIntro} />
+
+      {/* HERO: Kinetic Blank Canvas (MacBook-proportioned) */}
+      <section className="relative flex min-h-[82vh] items-center overflow-hidden pt-20 pb-12">
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
           style={{ backgroundImage: "url('/chronos-vision.png')" }}
@@ -42,29 +62,29 @@ export function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-5xl gap-10 px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        <div className="relative z-10 mx-auto grid w-full max-w-5xl gap-8 px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING}
-            className="space-y-6"
+            className="space-y-4"
           >
             <p className="font-mono text-xs text-resonance">
               Chronos Lab · Graphical Memory
             </p>
-            <h1 className="max-w-2xl font-display text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="max-w-xl font-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-4xl lg:text-[42px]">
               Creativity at the juncture of Mathematics, Systems, Neuroscience, and Music.
             </h1>
-            <p className="max-w-[65ch] text-base leading-relaxed text-muted sm:text-lg">
+            <p className="max-w-[60ch] text-sm leading-relaxed text-muted sm:text-base">
               Not code first—a living observatory for the passage of time, coupled rhythms, and human memory.
               Explore how equations, neural traces, and musical cadence converge in space.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Tooltip content="Launch the interactive 2D/3D memory graph" hint="Louvain communities · Point-cloud brain">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Tooltip content="Launch the interactive 2D/3D neural memory graph" hint="Point-cloud brain · Camera bank">
                 <Link
                   href="/lab"
-                  className="inline-flex items-center rounded-full bg-resonance px-5 py-2.5 text-sm font-medium text-void transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+                  className="inline-flex items-center rounded-full bg-resonance px-4 py-2 text-xs font-medium text-void transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural sm:text-sm"
                 >
                   Open Memory Lab
                 </Link>
@@ -72,17 +92,18 @@ export function HomePage() {
               <Tooltip content="Experience the interactive sine-wave oscilloscope" hint="110 Hz – 1760 Hz · Sound on/off">
                 <Link
                   href="/music"
-                  className="inline-flex items-center rounded-full border border-neural/60 bg-elevated/80 px-5 py-2.5 text-sm font-medium text-starlight backdrop-blur-md transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+                  className="inline-flex items-center rounded-full border border-neural/60 bg-elevated/80 px-4 py-2 text-xs font-medium text-starlight backdrop-blur-md transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural sm:text-sm"
                 >
                   Music🎶
                 </Link>
               </Tooltip>
-              <Link
-                href="/vision"
-                className="inline-flex items-center rounded-full border border-hairline bg-elevated/80 px-5 py-2.5 text-sm font-medium text-muted backdrop-blur-md transition-colors hover:text-starlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+              <button
+                type="button"
+                onClick={() => setIntroOpen(true)}
+                className="inline-flex items-center rounded-full border border-hairline bg-elevated/80 px-4 py-2 text-xs font-medium text-muted backdrop-blur-md transition-colors hover:text-starlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
               >
-                Read Vision
-              </Link>
+                How to read this site
+              </button>
             </div>
           </motion.div>
 

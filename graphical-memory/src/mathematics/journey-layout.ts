@@ -66,3 +66,35 @@ export function addPoints(a: Point3, b: Point3): Point3 {
 export function eraUnit(index: number, count: number): number {
   return count <= 1 ? 0 : Math.min(1, Math.max(0, index / (count - 1)));
 }
+
+export interface LinearTimelineOptions {
+  readonly spanX: number;
+  readonly riseY: number;
+  readonly waveZ: number;
+}
+
+export const DEFAULT_LINEAR_TIMELINE: LinearTimelineOptions = {
+  spanX: 980,
+  riseY: 140,
+  waveZ: 55,
+};
+
+/**
+ * Linear evolutionary timeline: places era-shifters left-to-right across X from past (1738)
+ * to present (2022) with a gentle upward evolutionary rise and subtle wave depth.
+ */
+export function linearEraPositions(
+  count: number,
+  options: LinearTimelineOptions = DEFAULT_LINEAR_TIMELINE,
+): Point3[] {
+  if (count <= 0) return [];
+  if (count === 1) return [{ x: 0, y: 0, z: 0 }];
+  return Array.from({ length: count }, (_, i) => {
+    const u = i / (count - 1);
+    return {
+      x: -options.spanX / 2 + options.spanX * u,
+      y: -options.riseY / 2 + options.riseY * u + Math.sin(u * Math.PI * 3) * 18,
+      z: Math.sin(u * Math.PI * 2) * options.waveZ,
+    };
+  });
+}

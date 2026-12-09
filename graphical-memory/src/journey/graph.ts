@@ -160,3 +160,61 @@ export function emphasis(graph: JourneyGraph, id: string | null): ReadonlySet<st
   if (id === null || !graph.hasNode(id)) return new Set();
   return new Set([...ancestry(graph, id), ...graph.neighbors(id)]);
 }
+
+export interface LineageSets {
+  readonly ancestors: ReadonlySet<string>;
+  readonly descendants: ReadonlySet<string>;
+  readonly all: ReadonlySet<string>;
+}
+
+/**
+ * Computes full evolutionary lineage of `id`:
+ * - ancestors: hierarchical parents plus incoming directed influences (up to 3 hops)
+ * - descendants: hierarchical children plus outgoing directed influences (up to 3 hops)
+ */
+export function lineageEmphasis(graph: JourneyGraph, id: string | null): LineageSets {
+  if (id === null || !graph.hasNode(id)) {
+    return { ancestors: new Set(), descendants: new Set(), all: new Set() };
+  }
+
+  const ancestors = new Set<string>();
+  const descendants = new Set<string>();
+
+  // Walk backward for ancestors (in-edges + parent chain)
+  const backQueue: { node: string; depth: number }[] = [{ node: id, depth: 0 }];
+  const backSeen = new Set<string>([id]);
+  while (backQueue.length > 0) {
+    const item = backQueue.shift();
+    if (!item || item.depth >= 3) continue;
+    for (const edge of graph.inEdges(item.node)) {
+      const src = graph.source(edge);
+      if (!backSeen.has(src)) {
+        backSeen.add(src);
+        ancestors.add(src);
+        backQueue.push({ node: src, depth: item.depth + 1 });
+      }
+    }
+  }
+  for (const anc of ancestry(graph, id)) {
+    if (anc !== id) ancestors.add(anc);
+  }
+
+  // Walk forward for descendants (out-edges)
+  const fwdQueue: { node: string; depth: number }[] = [{ node: id, depth: 0 }];
+  const fwdSeen = new Set<string>([id]);
+  while (fwdQueue.length > 0) {
+    const item = fwdQueue.shift();
+    if (!item || item.depth >= 3) continue;
+    for (const edge of graph.outEdges(item.node)) {
+      const tgt = graph.target(edge);
+      if (!fwdSeen.has(tgt)) {
+        fwdSeen.add(tgt);
+        descendants.add(tgt);
+        fwdQueue.push({ node: tgt, depth: item.depth + 1 });
+      }
+    }
+  }
+
+  const all = new Set<string>([id, ...ancestors, ...descendants]);
+  return { ancestors, descendants, all };
+}

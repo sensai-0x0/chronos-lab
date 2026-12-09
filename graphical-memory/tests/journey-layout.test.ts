@@ -7,6 +7,7 @@ import {
   bloomOffset,
   eraPositions,
   eraUnit,
+  linearEraPositions,
 } from "../src/mathematics/journey-layout";
 
 describe("time arc", () => {
@@ -51,5 +52,15 @@ describe("bloom", () => {
     const keys = new Set(points.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}`));
     expect(keys.size).toBe(5);
     expect(GOLDEN_ANGLE).toBeCloseTo(2.39996, 4);
+  });
+});
+
+describe("linear evolutionary timeline", () => {
+  test("advances monotonically along x from past to present", () => {
+    const pts = linearEraPositions(30);
+    expect(pts.length).toBe(30);
+    for (let i = 1; i < pts.length; i++) {
+      expect(pts[i]!.x).toBeGreaterThan(pts[i - 1]!.x);
+    }
   });
 });

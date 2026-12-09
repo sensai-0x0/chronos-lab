@@ -7,6 +7,7 @@ import {
   emphasis,
   eraIds,
   journeyView,
+  lineageEmphasis,
   visibleNodeIds,
 } from "../src/journey/graph";
 import { parseJourney } from "../src/journey/schema";
@@ -95,6 +96,13 @@ describe("progressive disclosure", () => {
     expect(around.has("reich")).toBe(true);
     expect(around.has("schaeffer.locked-groove")).toBe(true);
     expect(emphasis(graph, null).size).toBe(0);
+  });
+
+  test("lineageEmphasis separates ancestors and descendants", () => {
+    const lin = lineageEmphasis(graph, "schaeffer");
+    expect(lin.all.has("schaeffer")).toBe(true);
+    expect(lin.ancestors.size).toBeGreaterThan(0);
+    expect(lin.descendants.size).toBeGreaterThan(0);
   });
 });
 

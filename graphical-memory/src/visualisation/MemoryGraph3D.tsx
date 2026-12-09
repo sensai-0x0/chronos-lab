@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import ForceGraph3D, { type ForceGraphMethods, type LinkObject, type NodeObject } from "react-force-graph-3d";
 import { Vector2 } from "three";
 import type { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import type { CameraPose } from "../mathematics/camera-control";
 import { linkCurvatureFor, linkRotationFor } from "../mathematics/derive";
 import { createCentralPull, createFlattenForce } from "../mathematics/forces";
 import { toViewModel, type ViewLink, type ViewNode } from "../memory/view-model";
@@ -23,13 +24,19 @@ const PUBLISH_INTERVAL_MS = 80;
 const WEIGHT_FLOOR = 0.5;
 const FOCUS_PARTICLES = 3;
 
+export interface CameraCommand {
+  readonly id: number;
+  readonly pose: CameraPose;
+}
+
 export interface MemoryGraph3DProps extends MemoryViewProps {
   /** 0 = flat plane, 1 = full depth. */
   readonly depth: number;
+  readonly cameraCommand?: CameraCommand | null;
 }
 
 export function MemoryGraph3D(props: MemoryGraph3DProps) {
-  const { graph, visuals, depth, width, height, highlighted, selectedId, motion, bridge, onHover, onSelect } = props;
+  const { graph, visuals, depth, width, height, highlighted, selectedId, motion, bridge, onHover, onSelect, cameraCommand } = props;
   const ref = useRef<Methods | undefined>(undefined);
   const bloomRef = useRef<UnrealBloomPass | null>(null);
   const lastPublish = useRef(0);
@@ -68,6 +75,13 @@ export function MemoryGraph3D(props: MemoryGraph3DProps) {
   useEffect(() => {
     if (bloomRef.current) applyBloom(bloomRef.current, visuals);
   }, [visuals]);
+
+  // External camera control bank commands (zoom, pan, top-down, reset).
+  useEffect(() => {
+    const fg = ref.current;
+    if (!fg || !cameraCommand) return;
+    fg.cameraPosition(cameraCommand.pose.position, cameraCommand.pose.lookAt, motion ? 420 : 0);
+  }, [cameraCommand, motion]);
 
   // Camera position feeds the 2D map's viewpoint marker.
   useEffect(() => {

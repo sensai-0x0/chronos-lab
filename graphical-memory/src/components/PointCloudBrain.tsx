@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useLens } from "../context/LensContext";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
 import {
+  computeNeuralPulses,
   generateBrainCloud,
   projectMorphedBrain,
   regionForMemoryKind,
@@ -70,16 +71,27 @@ export function PointCloudBrain({ memoryKind, community = 0, label }: PointCloud
 
       time += reducedMotion ? 0 : 0.02;
       const projected = projectMorphedBrain(cloud, region, time, memoryKind ? 0.28 : 0.14);
+      const synapses = computeNeuralPulses(projected, time, 18);
       const cx = w / 2;
       const cy = h / 2;
       const scale = Math.min(w, h) * 0.44;
+
+      // Glowing neural synaptic filaments between active neurons
+      for (const s of synapses) {
+        ctx.strokeStyle = `rgba(230, 168, 76, ${(0.16 + s.intensity * 0.42).toFixed(2)})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(cx + s.fromX * scale, cy + s.fromY * scale);
+        ctx.lineTo(cx + s.toX * scale, cy + s.toY * scale);
+        ctx.stroke();
+      }
 
       for (const p of projected) {
         const px = cx + p.x * scale;
         const py = cy + p.y * scale;
         const radius = p.active ? 1.8 + p.depth * 1.4 : 1.0 + p.depth * 0.9;
         ctx.fillStyle = p.active
-          ? `rgba(230, 168, 76, ${0.45 + p.depth * 0.55})`
+          ? `rgba(230, 168, 76, ${0.48 + p.depth * 0.52})`
           : `rgba(56, 189, 248, ${0.18 + p.depth * 0.4})`;
         ctx.beginPath();
         ctx.arc(px, py, radius, 0, Math.PI * 2);

@@ -129,3 +129,40 @@ export function projectMorphedBrain(
     };
   });
 }
+
+export interface NeuralSynapse {
+  readonly fromX: number;
+  readonly fromY: number;
+  readonly toX: number;
+  readonly toY: number;
+  readonly intensity: number;
+}
+
+/** Computes firing synaptic connections among active neurons in the projected brain cloud. */
+export function computeNeuralPulses(
+  projected: readonly ProjectedBrainPoint[],
+  timeSec: number,
+  maxLinks = 18,
+): readonly NeuralSynapse[] {
+  const active = projected.filter((p) => p.active);
+  if (active.length < 2) return [];
+
+  const links: NeuralSynapse[] = [];
+  const stride = Math.max(1, Math.floor(active.length / maxLinks));
+  for (let i = 0; i < active.length && links.length < maxLinks; i += stride) {
+    const a = active[i];
+    const b = active[(i + 3) % active.length];
+    if (!a || !b) continue;
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    if (dist > 0.72) continue;
+    const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(timeSec * 3.4 + i * 0.8));
+    links.push({
+      fromX: a.x,
+      fromY: a.y,
+      toX: b.x,
+      toY: b.y,
+      intensity: pulse,
+    });
+  }
+  return links;
+}

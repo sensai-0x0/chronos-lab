@@ -15,7 +15,7 @@ export function VisualMathPage() {
   const selected = VISUAL_MATH_MODES.find((m) => m.id === selectedId) ?? VISUAL_MATH_MODES[0]!;
 
   return (
-    <div className="min-h-screen bg-void px-6 pt-28 pb-20 text-starlight">
+    <div className="min-h-screen bg-void px-6 pt-20 pb-16 text-starlight">
       <div className="mx-auto max-w-4xl">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={SPRING} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CameraControlBank } from "../components/CameraControlBank";
 import { MemoryLabIntroModal } from "../components/MemoryLabIntroModal";
 import { Tooltip } from "../components/Tooltip";
 import { useLens } from "../context/LensContext";
@@ -7,12 +8,20 @@ import { AxisConsole } from "../controls/AxisConsole";
 import { MemoryInspector } from "../controls/MemoryInspector";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
 import { DEFAULT_AXES, withAxis, type AxisKey, type MemoryAxes } from "../mathematics/axes";
+import {
+  DEFAULT_LAB_CAMERA,
+  TOP_DOWN_CAMERA,
+  panCamera,
+  zoomCamera,
+  type CameraPose,
+} from "../mathematics/camera-control";
 import { deriveVisuals } from "../mathematics/derive";
 import { DEFAULT_DEPTH, clampDepth } from "../mathematics/dimension";
 import { analyseMemory } from "../memory/analyse";
 import { generateSampleMemory } from "../memory/sample";
 import { neighbourhood } from "../memory/view-model";
 import { BlendedView } from "../visualisation/BlendedView";
+import type { CameraCommand } from "../visualisation/MemoryGraph3D";
 import { createPositionBridge } from "../visualisation/position-bridge";
 
 const INTRO_STORAGE_KEY = "chronos-memory-lab-intro-seen";
@@ -65,6 +74,8 @@ const ACTION_CHIPS: readonly ActionChip[] = [
   },
 ];
 
+type DockTab = "brain" | "axes";
+
 export function MemoryLabPage() {
   const analysis = useMemo(() => analyseMemory(generateSampleMemory()), []);
   const bridge = useMemo(() => createPositionBridge(), []);
@@ -76,7 +87,13 @@ export function MemoryLabPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [dockOpen, setDockOpen] = useState(true);
+  const [dockTab, setDockTab] = useState<DockTab>("brain");
   const [activeNote, setActiveNote] = useState<ActionChip | null>(null);
+
+  const [cameraPose, setCameraPose] = useState<CameraPose>(DEFAULT_LAB_CAMERA);
+  const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
+  const cmdCounter = useRef(0);
+
   const [introOpen, setIntroOpen] = useState(() => {
     try {
       return window.localStorage.getItem(INTRO_STORAGE_KEY) !== "1";
@@ -87,12 +104,24 @@ export function MemoryLabPage() {
 
   const animRef = useRef<number | null>(null);
 
+  const issueCamera = useCallback((nextPose: CameraPose) => {
+    cmdCounter.current += 1;
+    setCameraPose(nextPose);
+    setCameraCommand({ id: cmdCounter.current, pose: nextPose });
+  }, []);
+
+  const handleZoomIn = useCallback(() => issueCamera(zoomCamera(cameraPose, 0.78)), [cameraPose, issueCamera]);
+  const handleZoomOut = useCallback(() => issueCamera(zoomCamera(cameraPose, 1.28)), [cameraPose, issueCamera]);
+  const handlePan = useCallback((dx: number, dy: number) => issueCamera(panCamera(cameraPose, dx, dy)), [cameraPose, issueCamera]);
+  const handleTopDown = useCallback(() => issueCamera(TOP_DOWN_CAMERA), [issueCamera]);
+  const handleCameraReset = useCallback(() => issueCamera(DEFAULT_LAB_CAMERA), [issueCamera]);
+
   const closeIntro = useCallback(() => {
     setIntroOpen(false);
     try {
       window.localStorage.setItem(INTRO_STORAGE_KEY, "1");
     } catch {
-      // Ignore storage errors in private browsing
+      // ignore
     }
   }, []);
 
@@ -179,113 +208,165 @@ export function MemoryLabPage() {
           graph={analysis.graph}
           visuals={visuals}
           depth={depth}
+          cameraCommand={cameraCommand}
           highlighted={highlighted}
           selectedId={selectedId}
           motion={!reducedMotion}
           bridge={bridge}
           onHover={setHoveredId}
-          onSelect={setSelectedId}
+          onSelect={(id) => {
+            setSelectedId(id);
+            if (id) setDockTab("brain");
+          }}
         />
       </div>
 
-      {/* Floating instructive edge chips (left edge below plane map) */}
-      <div className="fixed bottom-16 left-4 z-30 flex max-w-md flex-wrap gap-1.5">
-        {ACTION_CHIPS.map((chip) => {
-          const active = activeNote?.id === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => runChipAnimation(chip)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
-                active
-                  ? "border-resonance bg-resonance/20 text-resonance"
-                  : "border-hairline bg-elevated/85 text-starlight hover:border-neural"
-              }`}
+      {/* Bottom-left compact cluster: caption + action chips + camera bank + telemetry */}
+      <div className="fixed bottom-3 left-3 z-30 flex max-w-[calc(100vw-22rem)] flex-col items-start gap-2">
+        <AnimatePresence>
+          {activeNote && (
+            <motion.div
+              key={`${activeNote.id}-${lens}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ type: "spring", stiffness: 320, damping: 28 }}
+              className="max-w-sm rounded-xl border border-hairline bg-elevated/92 px-3 py-2 text-xs text-starlight backdrop-blur-md"
             >
-              {chip.label}
-            </button>
-          );
-        })}
-      </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] text-resonance">{activeNote.label}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveNote(null)}
+                  className="text-[11px] text-muted hover:text-starlight"
+                >
+                  Dismiss
+                </button>
+              </div>
+              <p className="mt-0.5 leading-relaxed text-muted">
+                {lens === "real-life" ? activeNote.realLife : activeNote.mathematics}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-      {/* Active instructive caption */}
-      <AnimatePresence>
-        {activeNote && (
-          <motion.div
-            key={`${activeNote.id}-${lens}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 6 }}
-            transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="fixed bottom-28 left-4 z-30 max-w-sm rounded-xl border border-hairline bg-elevated/92 px-3.5 py-2.5 text-xs text-starlight backdrop-blur-md"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] text-resonance">{activeNote.label}</span>
+        <div className="flex flex-wrap gap-1.5">
+          {ACTION_CHIPS.map((chip) => {
+            const active = activeNote?.id === chip.id;
+            return (
               <button
+                key={chip.id}
                 type="button"
-                onClick={() => setActiveNote(null)}
-                className="text-[11px] text-muted hover:text-starlight"
+                onClick={() => runChipAnimation(chip)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
+                  active
+                    ? "border-resonance bg-resonance/20 text-resonance"
+                    : "border-hairline bg-elevated/85 text-starlight hover:border-neural"
+                }`}
               >
-                Dismiss
+                {chip.label}
               </button>
-            </div>
-            <p className="mt-1 leading-relaxed text-muted">
-              {lens === "real-life" ? activeNote.realLife : activeNote.mathematics}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Floating telemetry + guide + dock toggle */}
-      <div className="fixed bottom-4 left-4 z-30 flex flex-wrap items-center gap-2">
-        <div className="rounded-full border border-hairline bg-elevated/85 px-4 py-1.5 font-mono text-xs text-muted backdrop-blur-md">
-          <span className="text-starlight">{analysis.graph.order}</span> memories ·{" "}
-          <span className="text-starlight">{analysis.graph.size}</span> links ·{" "}
-          <span className="text-neural">{analysis.communityCount}</span> communities · modularity{" "}
-          <span className="text-resonance">{analysis.modularity.toFixed(2)}</span>
+            );
+          })}
         </div>
 
-        <Tooltip content="Open the Memory Lab walkthrough guide">
-          <button
-            type="button"
-            onClick={() => setIntroOpen(true)}
-            className="rounded-full border border-hairline bg-elevated/90 px-3.5 py-1.5 text-xs font-medium text-resonance backdrop-blur-md transition-colors hover:border-resonance focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
-          >
-            Guide
-          </button>
-        </Tooltip>
+        <div className="flex flex-wrap items-end gap-2">
+          <CameraControlBank
+            onZoomIn={handleZoomIn}
+            onZoomOut={handleZoomOut}
+            onPan={handlePan}
+            onTopDown={handleTopDown}
+            onReset={handleCameraReset}
+          />
 
-        <Tooltip content={dockOpen ? "Collapse control dock" : "Expand control dock"} hint="ESC clears selection">
-          <button
-            type="button"
-            onClick={() => setDockOpen((v) => !v)}
-            className="rounded-full border border-hairline bg-elevated/90 px-4 py-1.5 text-xs font-medium text-starlight backdrop-blur-md transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
-          >
-            {dockOpen ? "Hide controls" : "Show controls"}
-          </button>
-        </Tooltip>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="rounded-full border border-hairline bg-elevated/85 px-3 py-1.5 font-mono text-[11px] text-muted backdrop-blur-md">
+              <span className="text-starlight">{analysis.graph.order}</span> nodes ·{" "}
+              <span className="text-neural">{analysis.communityCount}</span> clusters ·{" "}
+              <span className="text-resonance">Q {analysis.modularity.toFixed(2)}</span>
+            </div>
+
+            <Tooltip content="Open the Memory Lab walkthrough guide">
+              <button
+                type="button"
+                onClick={() => setIntroOpen(true)}
+                className="rounded-full border border-hairline bg-elevated/90 px-3 py-1.5 text-[11px] font-medium text-resonance backdrop-blur-md transition-colors hover:border-resonance focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+              >
+                Guide
+              </button>
+            </Tooltip>
+
+            <Tooltip content={dockOpen ? "Collapse control dock" : "Expand control dock"} hint="ESC clears selection">
+              <button
+                type="button"
+                onClick={() => setDockOpen((v) => !v)}
+                className="rounded-full border border-hairline bg-elevated/90 px-3 py-1.5 text-[11px] font-medium text-starlight backdrop-blur-md transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+              >
+                {dockOpen ? "Hide dock" : "Show dock"}
+              </button>
+            </Tooltip>
+          </div>
+        </div>
       </div>
 
-      {/* Floating Kinetic Blank Canvas dock */}
+      {/* Viewport-fitted tabbed right dock (zero off-screen overflow on MacBook) */}
       <AnimatePresence>
         {dockOpen && (
           <motion.aside
-            initial={{ opacity: 0, x: 24 }}
+            initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 24 }}
+            exit={{ opacity: 0, x: 20 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            aria-label="Simulation and memory inspector"
-            className="fixed top-20 right-4 bottom-4 z-20 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3 overflow-y-auto pr-1"
+            aria-label="Neural brain and axis controls"
+            className="fixed top-14 right-3 bottom-3 z-20 flex w-80 max-w-[calc(100vw-1.5rem)] flex-col gap-2 overflow-hidden"
           >
-            <AxisConsole
-              axes={axes}
-              depth={depth}
-              onAxisChange={changeAxis}
-              onDepthChange={(value) => setDepth(clampDepth(value))}
-              onReset={reset}
-            />
-            <MemoryInspector graph={analysis.graph} selectedId={selectedId} onSelect={setSelectedId} />
+            {/* Morphing dock tab bar */}
+            <div className="grid grid-cols-2 rounded-full border border-hairline bg-elevated/90 p-0.5 backdrop-blur-md" role="tablist">
+              {(
+                [
+                  { id: "brain", label: "Brain & Memories" },
+                  { id: "axes", label: "Math Axes" },
+                ] as const
+              ).map((tab) => {
+                const active = dockTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setDockTab(tab.id)}
+                    className={`relative rounded-full py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
+                      active ? "text-void" : "text-muted hover:text-starlight"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="lab-dock-tab"
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-starlight"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+              {dockTab === "brain" ? (
+                <MemoryInspector graph={analysis.graph} selectedId={selectedId} onSelect={setSelectedId} />
+              ) : (
+                <AxisConsole
+                  axes={axes}
+                  depth={depth}
+                  onAxisChange={changeAxis}
+                  onDepthChange={(value) => setDepth(clampDepth(value))}
+                  onReset={reset}
+                />
+              )}
+            </div>
           </motion.aside>
         )}
       </AnimatePresence>
