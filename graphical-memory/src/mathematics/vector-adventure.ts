@@ -7,6 +7,24 @@ import { add, dot, matmul, norm, scale, tensor, type Tensor } from "./tensors";
  */
 
 export const LATENT_AXES = ["Curiosity", "Order", "Chaos", "Memory", "Resonance", "Agency"] as const;
+export type LatentAxis = (typeof LATENT_AXES)[number];
+export type LatentTuple6 = readonly [number, number, number, number, number, number];
+export type IntensityRegime = "whisper" | "drift" | "surge" | "singularity";
+
+export interface IntensityMetrics {
+  readonly magnitude: number;
+  readonly intensity: number;
+  readonly regime: IntensityRegime;
+}
+
+export interface AdventureTelemetry {
+  readonly cosineSimilarity: number;
+  readonly fieldMagnitude: number;
+  readonly impulseMagnitude: number;
+  readonly intensity: number;
+  readonly regime: IntensityRegime;
+  readonly dominantAxis: LatentAxis;
+}
 
 export interface AdventureChoice {
   readonly id: string;
@@ -264,4 +282,117 @@ export function projectLatentTo2D(z: Tensor): { readonly x: number; readonly y: 
   const x = ((d[0] ?? 0) * 0.65 + (d[2] ?? 0) * 0.55 - (d[1] ?? 0) * 0.45) * 0.7;
   const y = ((d[4] ?? 0) * 0.6 + (d[5] ?? 0) * 0.5 - (d[3] ?? 0) * 0.45) * 0.7;
   return { x, y };
+}
+
+/**
+ * 6D -> 3D projection for future Three.js manifold rendering.
+ * Keeps projection basis math strictly inside the pure mathematics layer.
+ */
+export function projectLatentTo3D(z: Tensor): { readonly x: number; readonly y: number; readonly z: number } {
+  const d = z.data;
+  const x = ((d[0] ?? 0) * 0.65 + (d[2] ?? 0) * 0.55 - (d[1] ?? 0) * 0.45) * 0.7;
+  const y = ((d[4] ?? 0) * 0.6 + (d[5] ?? 0) * 0.5 - (d[3] ?? 0) * 0.45) * 0.7;
+  const zCoord = ((d[1] ?? 0) * 0.55 + (d[3] ?? 0) * 0.55 - (d[2] ?? 0) * 0.4) * 0.7;
+  return { x, y, z: zCoord };
+}
+
+/** Converts a 6D Tensor into an immutable 6-tuple for serialization & handoff contracts. */
+export function toLatentTuple(z: Tensor): LatentTuple6 {
+  const d = z.data;
+  return [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0, d[3] ?? 0, d[4] ?? 0, d[5] ?? 0];
+}
+
+/** Identifies the latent axis with the largest signed projection magnitude. */
+export function dominantLatentAxis(z: Tensor): LatentAxis {
+  let bestIdx = 0;
+  let bestAbs = -Infinity;
+  for (let i = 0; i < LATENT_AXES.length; i++) {
+    const val = Math.abs(z.data[i] ?? 0);
+    if (val > bestAbs) {
+      bestAbs = val;
+      bestIdx = i;
+    }
+  }
+  return LATENT_AXES[bestIdx] ?? "Curiosity";
+}
+
+/** Maps raw impulse magnitude ||Δz||₂ onto normalized intensity [0, 1] and traversal regime. */
+export function classifyVectorIntensity(magnitude: number): IntensityMetrics {
+  const safeMag = Number.isFinite(magnitude) ? Math.max(0, magnitude) : 0;
+  const intensity = Math.tanh(0.85 * safeMag);
+  const regime: IntensityRegime =
+    intensity < 0.28 ? "whisper" : intensity < 0.58 ? "drift" : intensity < 0.82 ? "surge" : "singularity";
+  return { magnitude: safeMag, intensity, regime };
+}
+
+/**
+ * Steps z_{t+1} = clamp(z_t + α_eff · (W·z_t + impulse)) where α_eff scales smoothly
+ * with the magnitude of the user's impulse vector so gentle nudges drift and strong vectors surge.
+ */
+export function stepLatentStateWithIntensity(
+  z: Tensor,
+  impulse: Tensor,
+  baseAlpha = 0.48,
+): { readonly zNext: Tensor; readonly effectiveAlpha: number; readonly metrics: IntensityMetrics } {
+  const metrics = classifyVectorIntensity(norm(impulse));
+  const effectiveAlpha = baseAlpha * (0.55 + 0.9 * metrics.intensity);
+  const zNext = stepLatentState(z, impulse, effectiveAlpha);
+  return { zNext, effectiveAlpha, metrics };
+}
+
+/**
+ * Deterministically embeds a user utterance into a 6D impulse vector preserving both
+ * semantic direction and magnitude derived from keyword resonance and emphasis.
+ */
+export function embedTextToLatentWithMagnitude(text: string): { readonly vector: Tensor; readonly magnitude: number } {
+  const trimmed = text.trim();
+  const unit = embedTextToLatent(trimmed);
+  let keywordHits = 0;
+  for (const kw of KEYWORD_BIASES) {
+    if (kw.pattern.test(trimmed)) keywordHits += 1;
+  }
+  const exclamations = (trimmed.match(/!/g) ?? []).length;
+  const wordCount = trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
+  const rawMag = 0.55 + Math.min(0.6, keywordHits * 0.22) + Math.min(0.4, wordCount * 0.03) + Math.min(0.3, exclamations * 0.15);
+  const magnitude = Math.max(0.25, Math.min(1.85, rawMag));
+  return { vector: scale(unit, magnitude), magnitude };
+}
+
+/**
+ * Inverse (transpose Pᵀ) projection of a 2D canvas/keyboard delta (dx, dy) with scalar magnitude
+ * into a 6D latent impulse vector Δz ∈ ℝ⁶.
+ */
+export function project2DDeltaToLatentImpulse(dx: number, dy: number, magnitude = 1): Tensor {
+  const len = Math.hypot(dx, dy);
+  if (len === 0 || magnitude <= 0) {
+    return tensor([6], [0, 0, 0, 0, 0, 0]);
+  }
+  const ux = dx / len;
+  const uy = dy / len;
+  // Transpose of projectLatentTo2D basis rows:
+  // row X: [0.65, -0.45, 0.55, 0, 0, 0]
+  // row Y: [0, 0, 0, -0.45, 0.6, 0.5]
+  const raw = tensor([6], [ux * 0.65, -ux * 0.45, ux * 0.55, -uy * 0.45, uy * 0.6, uy * 0.5]);
+  const rawNorm = norm(raw) || 1;
+  const clampedMag = Math.max(0.15, Math.min(2.0, magnitude));
+  return scale(raw, clampedMag / rawNorm);
+}
+
+/** Computes complete field & alignment telemetry for a latent state transition. */
+export function computeAdventureTelemetry(
+  zNext: Tensor,
+  targetAnchor: LatentTuple6,
+  impulse: Tensor,
+): AdventureTelemetry {
+  const sim = cosineSimilarity(zNext, createLatentVector(targetAnchor));
+  const fieldMag = norm(evaluateTensorField(zNext));
+  const metrics = classifyVectorIntensity(norm(impulse));
+  return {
+    cosineSimilarity: sim,
+    fieldMagnitude: fieldMag,
+    impulseMagnitude: metrics.magnitude,
+    intensity: metrics.intensity,
+    regime: metrics.regime,
+    dominantAxis: dominantLatentAxis(zNext),
+  };
 }

@@ -10,11 +10,15 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
-    "deploy": "bun run build && wrangler pages deploy dist --project-name chronos-graphical-memory"
+    "deploy": "bun run build && wrangler pages deploy dist --project-name chronos-lab"
   },
   "dependencies": {
+    "@langchain/anthropic": "^1.6.8",
+    "@langchain/core": "^1.5.4",
+    "@langchain/langgraph": "^1.7.7",
     "@tailwindcss/vite": "^4.3.5",
     "cytoscape": "^3.35.0",
+    "dotenv": "^18.0.10",
     "framer-motion": "^15.0.2",
     "graphology": "^0.26.0",
     "graphology-communities-louvain": "^2.0.2",
@@ -27,7 +31,8 @@
     "sigma": "^4.0.6",
     "tailwindcss": "^4.3.5",
     "three": "^0.187.0",
-    "wouter": "^3.13.0"
+    "wouter": "^3.13.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
