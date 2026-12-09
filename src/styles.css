@@ -237,3 +237,163 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; }
   cursor: default;
   backdrop-filter: blur(8px);
 }
+
+/* 3s Chronos 4D Modal */
+.chronos-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(5 6 10 / 0.78);
+  backdrop-filter: blur(10px);
+}
+.chronos-modal-card {
+  position: relative;
+  width: min(92vw, 520px);
+  padding: 24px 26px;
+  border: 1px solid rgb(255 212 59 / 0.38);
+  border-radius: 18px;
+  background: rgb(10 12 20 / 0.94);
+  box-shadow: 0 28px 90px rgb(0 0 0 / 0.8);
+}
+.chronos-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: #141826;
+  color: #adb5bd;
+  cursor: pointer;
+}
+.chronos-modal-close:hover { border-color: #ffd43b; color: #ffd43b; }
+.chronos-script-header {
+  color: #ffd43b;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+}
+.chronos-script-word {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.chronos-script-phonetic {
+  font-family: "JetBrains Mono", monospace;
+  font-style: normal;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.chronos-script-pos { font-size: 18px; opacity: 0.85; }
+.chronos-script-def {
+  margin: 8px 0 0;
+  font-size: 19px;
+  line-height: 1.4;
+  color: #ffe066;
+}
+.chronos-4d-frame {
+  position: relative;
+  margin-top: 16px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05060a;
+}
+.chronos-4d-canvas { display: block; width: 100%; height: 220px; }
+.chronos-4d-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 212 59 / 0.28);
+  background: rgb(10 12 20 / 0.8);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: #ffd43b;
+}
+.chronos-modal-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Vision Full-Screen Broken-Down Floating Boxes */
+.vision-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vision-topbar {
+  pointer-events: auto;
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 212 59 / 0.35);
+  background: rgb(10 12 20 / 0.85);
+  backdrop-filter: blur(10px);
+}
+.vision-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #ffd43b;
+}
+.vision-center-art {
+  pointer-events: auto;
+  width: min(56vw, 520px);
+  border-radius: 16px;
+  border: 1px solid rgb(255 212 59 / 0.35);
+  overflow: hidden;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 0.82);
+}
+.vision-image { display: block; width: 100%; height: auto; }
+.vision-float-box {
+  pointer-events: auto;
+  position: fixed;
+  width: min(28vw, 270px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(10 12 20 / 0.8);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.65);
+}
+.vision-float-box h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffd43b;
+}
+.vision-float-box p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d0d7e2;
+}
+.vision-float-box.top-left { top: 76px; left: 28px; }
+.vision-float-box.top-right { top: 76px; right: 28px; }
+.vision-float-box.mid-left { top: 50%; left: 24px; transform: translateY(-50%); }
+.vision-float-box.mid-right { top: 50%; right: 24px; transform: translateY(-50%); }
+.vision-float-box.bottom-left { bottom: 28px; left: 28px; }
+.vision-float-box.bottom-right { bottom: 28px; right: 28px; }
+
+@media (max-width: 900px) {
+  .vision-float-box { display: none; }
+  .vision-center-art { width: 88vw; }
+}

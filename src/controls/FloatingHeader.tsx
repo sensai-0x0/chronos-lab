@@ -3,6 +3,17 @@ import { visualisations, type SimulationSettings } from '../schemas/simulation';
 import { labStore, useLab } from '../stores/lab-store';
 import { GALLERY_PRESETS, type GalleryPreset } from './GalleryPresets';
 
+const OBSERVATORY_BASE_URL = 'https://chronos-graphical-memory.pages.dev';
+
+const OBSERVATORY_PAGES = [
+  { path: '/lab', label: 'Memory Lab' },
+  { path: '/journey', label: '300 Years' },
+  { path: '/visual-math', label: 'Visual Math' },
+  { path: '/music', label: 'Music' },
+  { path: '/cyber', label: 'Cyber' },
+  { path: '/philosophy', label: 'Philosophy' },
+] as const;
+
 interface FloatingHeaderProps {
   readonly walkthroughOpen: boolean;
   readonly onToggleWalkthrough: () => void;
@@ -10,11 +21,12 @@ interface FloatingHeaderProps {
   readonly onSelectPreset: (preset: GalleryPreset) => void;
   readonly soundOn: boolean;
   readonly onToggleSound: () => void;
+  readonly onOpenVision: () => void;
 }
 
 /**
  * Floating top header that reveals on mouse-over near the top edge (or via its subtle peek pill),
- * offering curated Gallery Presets, view switching, harmonic sound toggle, and Explore the Art.
+ * offering Gallery Presets, view switching, harmonic sound toggle, Vision, and Observatory pages.
  */
 export function FloatingHeader({
   walkthroughOpen,
@@ -23,6 +35,7 @@ export function FloatingHeader({
   onSelectPreset,
   soundOn,
   onToggleSound,
+  onOpenVision,
 }: FloatingHeaderProps) {
   const activeView = useLab((s) => s.settings.visualisation);
   const [hovered, setHovered] = useState(false);
@@ -48,7 +61,7 @@ export function FloatingHeader({
           onClick={() => setHovered(true)}
           aria-label="Reveal Chronos Lab header"
         >
-          Chronos Lab · Gallery &amp; Menu
+          Chronos Lab · Gallery &amp; Pages
         </button>
       )}
 
@@ -82,6 +95,22 @@ export function FloatingHeader({
             {view}
           </button>
         ))}
+
+        <span style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.12)' }} aria-hidden="true" />
+
+        {OBSERVATORY_PAGES.map((page) => (
+          <a
+            key={page.path}
+            href={`${OBSERVATORY_BASE_URL}${page.path}`}
+            className="header-pill"
+          >
+            {page.label}
+          </a>
+        ))}
+
+        <button type="button" onClick={onOpenVision} className="header-pill accent">
+          Vision
+        </button>
 
         <button
           type="button"

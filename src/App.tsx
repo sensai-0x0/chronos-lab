@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
 import { HarmonicDrone } from './audio/harmonic-drone';
 import { ControlPanel } from './controls/ControlPanel';
+import { ChronosIntroModal } from './controls/ChronosIntroModal';
 import { DictionaryDefinition } from './controls/DictionaryDefinition';
 import { ExploreWalkthrough } from './controls/ExploreWalkthrough';
 import { FloatingHeader } from './controls/FloatingHeader';
 import { GALLERY_PRESETS, type GalleryPreset } from './controls/GalleryPresets';
+import { VisionOverlay } from './controls/VisionOverlay';
 import type { SimulationSettings } from './schemas/simulation';
 import { labStore, useLab } from './stores/lab-store';
 import { Flow } from './visualisation/Flow';
@@ -15,6 +17,7 @@ import { IncidentGlow } from './visualisation/IncidentGlow';
 import { Manifold } from './visualisation/Manifold';
 import { Orbit } from './visualisation/Orbit';
 import { ParticleField } from './visualisation/ParticleField';
+import { ParticleRain } from './visualisation/ParticleRain';
 import { Surface } from './visualisation/Surface';
 import { Weave } from './visualisation/Weave';
 
@@ -68,11 +71,21 @@ function Scene({ settings }: { readonly settings: SimulationSettings }) {
 export function App() {
   const settings = useLab((s) => s.settings);
   const [walkthroughOpen, setWalkthroughOpen] = useState(true);
+  const [chronosModalOpen, setChronosModalOpen] = useState(false);
+  const [visionOpen, setVisionOpen] = useState(false);
   const [interactionCount, setInteractionCount] = useState(0);
   const [activePreset, setActivePreset] = useState<GalleryPreset>(GALLERY_PRESETS[0]!);
   const [poseKey, setPoseKey] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const droneRef = useRef<HarmonicDrone | null>(null);
+
+  // Display 4D Chronos scripted-definition modal 3 seconds after first load
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setChronosModalOpen(true);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const registerInteraction = useCallback(() => {
     setInteractionCount((c) => c + 1);
@@ -131,6 +144,10 @@ export function App() {
         onSelectPreset={handleSelectPreset}
         soundOn={soundOn}
         onToggleSound={() => setSoundOn((v) => !v)}
+        onOpenVision={() => {
+          setChronosModalOpen(false);
+          setVisionOpen(true);
+        }}
       />
 
       <Canvas camera={{ position: [0, 1.5, 5], fov: 50 }} dpr={[1, 2]}>
@@ -140,13 +157,25 @@ export function App() {
         <ClockDriver />
         <CameraChoreography targetPose={activePreset.camera} poseKey={poseKey} />
         <Scene settings={settings} />
+        {visionOpen && <ParticleRain />}
         <IncidentGlow />
         <OrbitControls enableDamping />
       </Canvas>
 
-      <ControlPanel />
-      <ExploreWalkthrough open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />
-      <DictionaryDefinition interactionCount={interactionCount} />
+      {!visionOpen && <ControlPanel />}
+      {!visionOpen && <ExploreWalkthrough open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />}
+      {!visionOpen && <DictionaryDefinition interactionCount={interactionCount} />}
+
+      <ChronosIntroModal
+        open={chronosModalOpen}
+        onClose={() => setChronosModalOpen(false)}
+        onViewVision={() => {
+          setChronosModalOpen(false);
+          setVisionOpen(true);
+        }}
+      />
+
+      <VisionOverlay open={visionOpen} onClose={() => setVisionOpen(false)} />
     </main>
   );
 }

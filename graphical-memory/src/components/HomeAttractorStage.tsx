@@ -7,6 +7,7 @@ export type AttractorKind = "lorenz" | "rossler" | "aizawa";
 interface HomeAttractorStageProps {
   readonly attractor: AttractorKind;
   readonly speed: number;
+  readonly rainActive?: boolean;
   readonly onInteract?: () => void;
 }
 
@@ -56,15 +57,20 @@ function buildAttractorPoints(kind: AttractorKind, steps = 16000): Float32Array 
  * Full-screen Three.js golden attractor canvas for the Home landing experience,
  * matching chronostime.art's expansive #05060a + #ffd43b visual signature.
  */
-export function HomeAttractorStage({ attractor, speed, onInteract }: HomeAttractorStageProps) {
+export function HomeAttractorStage({ attractor, speed, rainActive = false, onInteract }: HomeAttractorStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
   const speedRef = useRef(speed);
+  const rainRef = useRef(rainActive);
   const dragRef = useRef({ active: false, lastX: 0, lastY: 0, rotY: 0, rotX: 0.18, zoom: 4.8 });
 
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
+
+  useEffect(() => {
+    rainRef.current = rainActive;
+  }, [rainActive]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -90,6 +96,31 @@ export function HomeAttractorStage({ attractor, speed, onInteract }: HomeAttract
     const line = new THREE.Line(geometry, material);
     scene.add(line);
 
+    // Particle rain field across, down, and through the scene during Vision mode
+    const rainCount = 1600;
+    const rainPos = new Float32Array(rainCount * 3);
+    const rainCol = new Float32Array(rainCount * 3);
+    const rainVel = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainPos[i * 3] = (Math.random() - 0.5) * 14;
+      rainPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+      rainVel[i * 3] = 0.6 + Math.random() * 0.6;
+      rainVel[i * 3 + 1] = -(1.4 + Math.random() * 1.8);
+      rainVel[i * 3 + 2] = 0.9 + Math.random() * 1.1;
+      const gold = i % 3 !== 0;
+      rainCol[i * 3] = gold ? 1.0 : 0.22;
+      rainCol[i * 3 + 1] = gold ? 0.83 : 0.74;
+      rainCol[i * 3 + 2] = gold ? 0.23 : 0.97;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    rainGeo.setAttribute("color", new THREE.BufferAttribute(rainCol, 3));
+    const rainMat = new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.78 });
+    const rainPoints = new THREE.Points(rainGeo, rainMat);
+    rainPoints.visible = rainRef.current;
+    scene.add(rainPoints);
+
     let shown = reducedMotion ? steps : 0;
     let rafId = 0;
     let lastTime = performance.now();
@@ -104,6 +135,22 @@ export function HomeAttractorStage({ attractor, speed, onInteract }: HomeAttract
         if (!dragRef.current.active) {
           dragRef.current.rotY += dt * 0.14 * speedRef.current;
         }
+      }
+
+      rainPoints.visible = rainRef.current;
+      if (rainRef.current && !reducedMotion) {
+        const attr = rainGeo.getAttribute("position") as THREE.BufferAttribute;
+        const arr = attr.array as Float32Array;
+        for (let i = 0; i < rainCount; i++) {
+          const ix = i * 3;
+          arr[ix]! += rainVel[ix]! * dt;
+          arr[ix + 1]! += rainVel[ix + 1]! * dt;
+          arr[ix + 2]! += rainVel[ix + 2]! * dt;
+          if (arr[ix + 1]! < -5) arr[ix + 1] = 5;
+          if (arr[ix]! > 7) arr[ix] = -7;
+          if (arr[ix + 2]! > 6) arr[ix + 2] = -6;
+        }
+        attr.needsUpdate = true;
       }
 
       line.rotation.y = dragRef.current.rotY;
@@ -129,6 +176,8 @@ export function HomeAttractorStage({ attractor, speed, onInteract }: HomeAttract
       window.removeEventListener("resize", onResize);
       geometry.dispose();
       material.dispose();
+      rainGeo.dispose();
+      rainMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
