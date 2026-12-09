@@ -46,13 +46,7 @@ export function App() {
             <FloatingDashboardController />
             <Suspense fallback={<RouteFallback />}>
               <Switch>
-                <Route path="/">
-                  {() => (
-                    <EaselSheet title="Home">
-                      <HomePage />
-                    </EaselSheet>
-                  )}
-                </Route>
+                <Route path="/" component={HomePage} />
                 <Route path="/lab" component={MemoryLabPage} />
                 <Route path="/journey/:nodeId?" component={MotifJourneyPage} />
                 <Route path="/visual-math">
@@ -97,13 +91,7 @@ export function App() {
                     </EaselSheet>
                   )}
                 </Route>
-                <Route>
-                  {() => (
-                    <EaselSheet title="Home">
-                      <HomePage />
-                    </EaselSheet>
-                  )}
-                </Route>
+                <Route component={HomePage} />
               </Switch>
             </Suspense>
           </div>

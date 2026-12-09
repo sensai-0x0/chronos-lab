@@ -1,17 +1,29 @@
 import { useEffect, useState } from 'react';
 import { visualisations, type SimulationSettings } from '../schemas/simulation';
 import { labStore, useLab } from '../stores/lab-store';
+import { GALLERY_PRESETS, type GalleryPreset } from './GalleryPresets';
 
 interface FloatingHeaderProps {
   readonly walkthroughOpen: boolean;
   readonly onToggleWalkthrough: () => void;
+  readonly activePresetId: string;
+  readonly onSelectPreset: (preset: GalleryPreset) => void;
+  readonly soundOn: boolean;
+  readonly onToggleSound: () => void;
 }
 
 /**
  * Floating top header that reveals on mouse-over near the top edge (or via its subtle peek pill),
- * keeping the full-screen attractor art unobstructed.
+ * offering curated Gallery Presets, view switching, harmonic sound toggle, and Explore the Art.
  */
-export function FloatingHeader({ walkthroughOpen, onToggleWalkthrough }: FloatingHeaderProps) {
+export function FloatingHeader({
+  walkthroughOpen,
+  onToggleWalkthrough,
+  activePresetId,
+  onSelectPreset,
+  soundOn,
+  onToggleSound,
+}: FloatingHeaderProps) {
   const activeView = useLab((s) => s.settings.visualisation);
   const [hovered, setHovered] = useState(false);
 
@@ -36,7 +48,7 @@ export function FloatingHeader({ walkthroughOpen, onToggleWalkthrough }: Floatin
           onClick={() => setHovered(true)}
           aria-label="Reveal Chronos Lab header"
         >
-          Chronos Lab · Hover for menu
+          Chronos Lab · Gallery &amp; Menu
         </button>
       )}
 
@@ -46,16 +58,39 @@ export function FloatingHeader({ walkthroughOpen, onToggleWalkthrough }: Floatin
           <span>Chronos Lab</span>
         </span>
 
+        {GALLERY_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            title={preset.subtitle}
+            onClick={() => onSelectPreset(preset)}
+            className={`header-pill ${activePresetId === preset.id ? 'active' : ''}`}
+          >
+            {preset.name}
+          </button>
+        ))}
+
+        <span style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.12)' }} aria-hidden="true" />
+
         {visualisations.map((view) => (
           <button
             key={view}
             type="button"
             onClick={() => labStore.getState().update({ visualisation: view as SimulationSettings['visualisation'] })}
-            className={`header-pill ${activeView === view ? 'active' : ''}`}
+            className={`header-pill ${activeView === view ? 'accent' : ''}`}
           >
             {view}
           </button>
         ))}
+
+        <button
+          type="button"
+          onClick={onToggleSound}
+          className={`header-pill ${soundOn ? 'active' : 'accent'}`}
+          aria-pressed={soundOn}
+        >
+          {soundOn ? 'Sound: On' : 'Sound: Off'}
+        </button>
 
         <button
           type="button"
@@ -65,13 +100,6 @@ export function FloatingHeader({ walkthroughOpen, onToggleWalkthrough }: Floatin
         >
           {walkthroughOpen ? 'Hide guide' : 'Explore the Art'}
         </button>
-
-        <a href="/lab" className="header-pill" title="Open Memory Lab observatory">
-          Memory Lab
-        </a>
-        <a href="/visual-math" className="header-pill" title="Open Visual Math canvases">
-          Visual Math
-        </a>
       </header>
     </div>
   );
