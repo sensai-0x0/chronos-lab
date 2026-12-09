@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CryptoAvalancheVisualiser } from "../components/CryptoAvalancheVisualiser";
+import { CyberMetricsLab } from "../components/CyberMetricsLab";
 import { FormulaMorph, type FormulaTranslation } from "../components/FormulaMorph";
 import { LensToggle } from "../components/LensToggle";
 import { useLens } from "../context/LensContext";
@@ -187,6 +188,8 @@ export function CyberPage() {
                   sandbox="allow-scripts allow-same-origin"
                 />
               </div>
+
+              <CyberMetricsLab mode={selected.id === "flatlands" ? "flatlands" : "islands"} />
 
               <FormulaMorph
                 translation={selected.id === "flatlands" ? FLATLANDS_TRANSLATION : ISLANDS_TRANSLATION}
