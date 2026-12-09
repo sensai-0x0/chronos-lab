@@ -11,6 +11,7 @@ import { FixedJourneyBar } from './controls/FixedJourneyBar';
 import { FloatingHeader } from './controls/FloatingHeader';
 import { GALLERY_PRESETS, type GalleryPreset } from './controls/GalleryPresets';
 import { VisionOverlay } from './controls/VisionOverlay';
+import { resolveRootRoute } from './routes';
 import type { SimulationSettings } from './schemas/simulation';
 import { labStore, useLab } from './stores/lab-store';
 import {
@@ -77,13 +78,16 @@ function Scene({ settings }: { readonly settings: SimulationSettings }) {
 }
 
 export function App() {
+  const [resolvedRoute] = useState(() => resolveRootRoute(window.location.pathname));
   const settings = useLab((s) => s.settings);
-  const [phase, setPhase] = useState<ArrivalPhase>('montage');
+  const [phase, setPhase] = useState<ArrivalPhase>(() =>
+    resolvedRoute.kind === 'home' ? 'montage' : 'free',
+  );
   const [montageCaption, setMontageCaption] = useState('Where deterministic chaos takes wing…');
   const [blackoutOpacity, setBlackoutOpacity] = useState(0);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const [journeyIndex, setJourneyIndex] = useState(0);
-  const [visionOpen, setVisionOpen] = useState(false);
+  const [visionOpen, setVisionOpen] = useState(() => resolvedRoute.kind === 'vision');
   const [interactionCount, setInteractionCount] = useState(0);
   const [activePreset, setActivePreset] = useState<GalleryPreset>(GALLERY_PRESETS[0]!);
   const [poseKey, setPoseKey] = useState(0);
@@ -91,9 +95,34 @@ export function App() {
   const ambientRef = useRef<AmbientAscentPlayer | null>(null);
   const lastFrameIdRef = useRef<string>('');
 
+  useEffect(() => {
+    if (resolvedRoute.kind === 'observatory') {
+      window.location.replace(resolvedRoute.targetUrl);
+    }
+  }, [resolvedRoute]);
+
   const registerInteraction = useCallback(() => {
     setInteractionCount((c) => c + 1);
   }, []);
+
+  if (resolvedRoute.kind === 'observatory') {
+    return (
+      <main className="app flex items-center justify-center p-6 text-center">
+        <div className="space-y-4">
+          <p className="chronos-triad-eyebrow">Chronos Lab · Observatory</p>
+          <h1 className="chronos-threshold-headline">Opening {resolvedRoute.label}…</h1>
+          <div className="flex justify-center gap-3">
+            <a href={resolvedRoute.targetUrl} className="walkthrough-btn primary">
+              Continue to {resolvedRoute.label}
+            </a>
+            <a href="/" className="walkthrough-btn">
+              Return Home
+            </a>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   // Deterministic arrival montage -> fade to black -> Chronos 4D modal
   useEffect(() => {

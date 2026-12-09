@@ -128,21 +128,21 @@ export function ChronosIntroModal({
         </div>
 
         <div className="chronos-threshold-prose">
-          <p className="chronos-triad-eyebrow">Science · Technology · Art</p>
-          <p className="chronos-announcement">Bringing the magic back…</p>
+          <p className="chronos-triad-eyebrow">Technology · Creative Arts · Science</p>
+          <p className="chronos-announcement">Before any line of code, before any equation…</p>
           <h2 id="chronos-def-title" className="chronos-threshold-headline">
-            The Wonder of Equations in Motion
+            A Testament to the Beautiful Things in the World
           </h2>
           <p className="chronos-script-word-line">
             chronos <span className="chronos-script-phonetic">/ˈkrɒnɒs/</span>{' '}
             <span className="chronos-script-pos">n.</span>
           </p>
           <p className="chronos-script-def">
-            measured, sequential time; the fourth axis along which mathematics, living systems, and art unfold.
+            measured, sequential time—felt in music, held in nature, and lived in the first-person experience of Life.
           </p>
           <p className="chronos-vision-bridge">
-            Where the rigor of Science and Technology becomes the beauty of Art—built to awaken curiosity and serve
-            lived human experience.
+            Chronos Lab lives at the intersection of technology and the creative arts: a lens, an instrument, and a
+            paintbrush built to serve human presence, never replace it.
           </p>
 
           <div className="chronos-threshold-actions">

@@ -1,19 +1,8 @@
 import { useEffect, useState } from 'react';
+import { OBSERVATORY_BASE_URL, OBSERVATORY_PAGES } from '../routes';
 import { visualisations, type SimulationSettings } from '../schemas/simulation';
 import { labStore, useLab } from '../stores/lab-store';
 import { GALLERY_PRESETS, type GalleryPreset } from './GalleryPresets';
-
-const OBSERVATORY_BASE_URL = 'https://chronos-graphical-memory.pages.dev';
-
-const OBSERVATORY_PAGES = [
-  { path: '/lab', label: 'Memory Lab' },
-  { path: '/journey', label: '300 Years' },
-  { path: '/visual-math', label: 'Visual Math' },
-  { path: '/music', label: 'Music' },
-  { path: '/cyber', label: 'Cyber' },
-  { path: '/adventure', label: 'Adventure' },
-  { path: '/philosophy', label: 'Philosophy' },
-] as const;
 
 interface FloatingHeaderProps {
   readonly walkthroughOpen: boolean;

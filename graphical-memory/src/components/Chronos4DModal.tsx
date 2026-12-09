@@ -143,16 +143,16 @@ export function Chronos4DModal({
 
             <div className="space-y-2">
               <p className="font-mono text-[10px] tracking-[0.18em] text-sky-300 uppercase">
-                Science · Technology · Art
+                Technology · Creative Arts · Science
               </p>
               <p
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }}
                 className="text-base text-starlight/85"
               >
-                Bringing the magic back…
+                Before any line of code, before any equation…
               </p>
               <h2 className="font-display text-2xl font-semibold tracking-tight text-starlight sm:text-3xl">
-                The Wonder of Equations in Motion
+                A Testament to the Beautiful Things in the World
               </h2>
               <p
                 id="gm-chronos-def"
@@ -167,11 +167,12 @@ export function Chronos4DModal({
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }}
                 className="text-xl leading-snug text-[#ffe066]"
               >
-                measured, sequential time; the fourth axis along which mathematics, living systems, and art unfold.
+                measured, sequential time—felt in music, held in nature, and lived in the first-person experience of
+                Life.
               </p>
               <p className="pt-1 text-xs leading-relaxed text-starlight/75">
-                Where the rigor of Science and Technology becomes the beauty of Art—built to awaken curiosity and
-                serve lived human experience.
+                Chronos Lab lives at the intersection of technology and the creative arts: a lens, an instrument, and a
+                paintbrush built to serve human presence, never replace it.
               </p>
 
               <div className="flex flex-wrap gap-2 pt-3">
