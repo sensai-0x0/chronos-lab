@@ -74,7 +74,7 @@ body {
 .plane-map {
   position: absolute;
   top: 1rem;
-  left: 1rem;
+  right: 1rem;
   margin: 0;
   background: rgba(13, 16, 24, 0.78);
   border: 1px solid var(--border-hairline);
@@ -82,7 +82,7 @@ body {
   backdrop-filter: blur(8px);
   overflow: hidden;
   z-index: 10;
-  max-width: 240px;
+  max-width: 220px;
 }
 
 .plane-map figcaption {

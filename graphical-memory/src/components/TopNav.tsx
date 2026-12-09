@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useNavigationDepth } from "../context/NavigationContext";
 import { Tooltip } from "./Tooltip";
@@ -18,31 +18,9 @@ const NAV_ITEMS = [
 export function TopNav() {
   const [location] = useLocation();
   const { focusMode } = useNavigationDepth();
-  const isCanvasRoute = location === "/lab" || location === "/journey" || location.startsWith("/journey/");
 
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [atTop, setAtTop] = useState(true);
-  const [initialPeek, setInitialPeek] = useState(true);
-  const peekTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    setInitialPeek(true);
-    if (peekTimer.current) window.clearTimeout(peekTimer.current);
-    if (isCanvasRoute) {
-      peekTimer.current = window.setTimeout(() => setInitialPeek(false), 2600);
-    }
-    return () => {
-      if (peekTimer.current) window.clearTimeout(peekTimer.current);
-    };
-  }, [isCanvasRoute, location]);
-
-  useEffect(() => {
-    const onScroll = () => setAtTop(window.scrollY < 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -52,7 +30,7 @@ export function TopNav() {
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
-  const visible = !focusMode && (hovered || focused || (isCanvasRoute ? initialPeek : atTop));
+  const visible = !focusMode && (hovered || focused);
 
   return (
     <>
@@ -76,7 +54,7 @@ export function TopNav() {
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
         }}
-        className={`fixed top-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-6xl -translate-x-1/2 ${
+        className={`fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-6xl -translate-x-1/2 ${
           visible ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >

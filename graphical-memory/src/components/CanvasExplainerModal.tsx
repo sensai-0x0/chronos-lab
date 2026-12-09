@@ -101,7 +101,7 @@ export function CanvasExplainerModal() {
       </AnimatePresence>
 
       {!open && (
-        <div className="fixed top-16 right-4 z-50">
+        <div className="fixed right-4 bottom-4 z-50">
           <Tooltip content="Open canvas guide">
             <button
               type="button"

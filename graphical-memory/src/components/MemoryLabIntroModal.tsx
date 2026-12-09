@@ -17,7 +17,7 @@ export function MemoryLabIntroModal({ open, onClose }: MemoryLabIntroModalProps)
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-void/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-void/80 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="lab-intro-title"

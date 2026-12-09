@@ -6,6 +6,7 @@ import { CanvasExplainerModal } from "./components/CanvasExplainerModal";
 import { EaselSheet } from "./components/EaselSheet";
 import { FloatingDashboardController } from "./components/FloatingDashboardController";
 import { LivingEaselBackdrop } from "./components/LivingEaselBackdrop";
+import { TopNav } from "./components/TopNav";
 import { LensProvider } from "./context/LensContext";
 import { NavigationProvider } from "./context/NavigationContext";
 import { CyberPage } from "./pages/CyberPage";
@@ -39,6 +40,7 @@ export function App() {
         <NavigationProvider>
           <div className="relative min-h-screen bg-void text-starlight">
             <LivingEaselBackdrop />
+            <TopNav />
             <BreadcrumbRail />
             <CanvasExplainerModal />
             <FloatingDashboardController />

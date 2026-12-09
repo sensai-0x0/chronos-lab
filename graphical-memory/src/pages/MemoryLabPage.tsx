@@ -453,7 +453,7 @@ export function MemoryLabPage() {
             exit={{ opacity: 0, x: -12 }}
             transition={SPRING}
             aria-label="Memory types and brain regions"
-            className="fixed top-14 left-3 z-40 hidden w-64 cursor-grab flex-col gap-2 rounded-xl border border-hairline bg-elevated/92 p-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.6)] backdrop-blur-md active:cursor-grabbing lg:left-48 lg:flex"
+            className="fixed top-4 left-16 z-40 hidden w-60 cursor-grab flex-col gap-1.5 rounded-xl border border-hairline bg-elevated/92 p-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.6)] backdrop-blur-md active:cursor-grabbing lg:flex"
           >
         <PointCloudBrain
           memoryKind={selectedMemoryAttrs?.kind ?? selectedKind}
@@ -530,13 +530,13 @@ export function MemoryLabPage() {
         </div>
       )}
 
-      {/* Bottom-left unified 4-State Guided Evolution Bar + Camera Bank (hidden when focused) */}
+      {/* Bottom-left unified 4-State Guided Evolution Bar + Camera Bank (offset right of yellow-dot breadcrumbs) */}
       {!isFocused && (
         <motion.div
           drag
           dragMomentum={false}
           dragElastic={0.08}
-          className="fixed bottom-16 left-3 z-40 flex max-w-[calc(100vw-2rem)] cursor-grab flex-col items-start gap-2 active:cursor-grabbing"
+          className="fixed bottom-16 left-16 z-40 flex max-w-[calc(100vw-5rem)] cursor-grab flex-col items-start gap-2 active:cursor-grabbing"
         >
         {/* Active State Guided Caption */}
         <AnimatePresence mode="wait">
@@ -656,7 +656,7 @@ export function MemoryLabPage() {
             exit={{ opacity: 0, x: 20 }}
             transition={SPRING}
             aria-label="Neural brain and axis controls"
-            className="fixed top-14 right-3 bottom-14 z-40 flex w-80 max-w-[calc(100vw-1.5rem)] cursor-grab flex-col gap-2 overflow-hidden active:cursor-grabbing"
+            className="fixed top-52 right-3 bottom-16 z-40 flex w-80 max-w-[calc(100vw-1.5rem)] cursor-grab flex-col gap-2 overflow-hidden active:cursor-grabbing"
           >
             <div className="grid grid-cols-2 rounded-full border border-hairline bg-elevated/90 p-0.5 backdrop-blur-md" role="tablist">
               {(

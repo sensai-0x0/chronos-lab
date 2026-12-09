@@ -1,22 +1,75 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { useLens, type ExplanationLens } from "../context/LensContext";
 import { useNavigationDepth } from "../context/NavigationContext";
 import { Tooltip } from "./Tooltip";
 
 const SPRING = { type: "spring", stiffness: 340, damping: 28 } as const;
 
-const NAV_ITEMS = [
-  { href: "/", label: "Home", tip: "Observatory overview" },
-  { href: "/lab", label: "Memory Lab", tip: "2D/3D neural memory graph" },
-  { href: "/journey", label: "300 Years", tip: "Musical evolution (1738–2022)" },
-  { href: "/visual-math", label: "Visual Math", tip: "Seven interactive math canvases" },
-  { href: "/music", label: "Music", tip: "Sine oscilloscope & cognition" },
-  { href: "/cyber", label: "Cyber", tip: "SHA-256, Flatlands & Islands" },
-  { href: "/philosophy", label: "Philosophy", tip: "World models & honest rules" },
-  { href: "/vision", label: "Vision", tip: "Human-first ethos" },
-] as const;
+interface ViewInfo {
+  readonly title: string;
+  readonly realLife: string;
+  readonly mathematics: string;
+  readonly tip: string;
+}
+
+const VIEW_INFO: Readonly<Record<string, ViewInfo>> = {
+  "/": {
+    title: "Home · Observatory",
+    realLife: "Living easel gateway—drag sheets across the canvas or pick a wing.",
+    mathematics: "Multi-route dynamical observatory coupled to a shared lens state.",
+    tip: "Use the left yellow dots or hover the top edge to switch views.",
+  },
+  "/lab": {
+    title: "Memory Lab",
+    realLife: "3D neural memory space—click a memory type to light up the brain.",
+    mathematics: "Force-directed 3D manifold with Louvain clusters & depth projection.",
+    tip: "Click any node for its neighbour summary, or Fit to frame all.",
+  },
+  "/journey": {
+    title: "300 Years (1738–2022)",
+    realLife: "Three centuries of musical evolution from era-shifters to motifs.",
+    mathematics: "Three-layer evolutionary DAG with golden-angle blooms.",
+    tip: "Click any era-shifter to unfold its descendants.",
+  },
+  "/visual-math": {
+    title: "Visual Math",
+    realLife: "Seven interactive mathematical canvases with keyboard & speed control.",
+    mathematics: "Kuramoto, FFT, torus manifold, advection flow, RK4 Lorenz, topology & harmonograph.",
+    tip: "Steer with arrow keys or open Equations by Level.",
+  },
+  "/mathematics/levels": {
+    title: "Mathematics by Level",
+    realLife: "Every Chronos equation explained from TMLI5 through Graduate level.",
+    mathematics: "Four-tier formalization of all 12 Chronos Lab mathematical models.",
+    tip: "Click any equation to evoke its symbol-by-symbol breakdown.",
+  },
+  "/music": {
+    title: "Music & Resonance",
+    realLife: "Pure sine-wave oscilloscope and human cognitive convergence.",
+    mathematics: "Logarithmic 12-TET frequency synthesis paired with Web Audio.",
+    tip: "Slide pitch or toggle sound to hear pure harmonic ratios.",
+  },
+  "/cyber": {
+    title: "Cyber Observatory",
+    realLife: "Watch 1-bit SHA-256 avalanche, Flatlands flares, and Defender Islands.",
+    mathematics: "FIPS 180-4 diffusion, rank-3 SVD residual, and velocity-gradient tensors.",
+    tip: "Use milestone halts in SHA-256 to inspect rounds 16, 32, 48, and 64.",
+  },
+  "/philosophy": {
+    title: "Philosophy",
+    realLife: "How memory becomes a predictive world model, Wonder Gallery & 7 rules.",
+    mathematics: "Variational free energy, reconsolidation plasticity & Vogel phyllotaxis.",
+    tip: "Adjust plasticity and prediction error to see the world model adapt.",
+  },
+  "/vision": {
+    title: "Vision",
+    realLife: "First-person human experience, Earth stewardship, and creative presence.",
+    mathematics: "The human boundary: what is lived rather than reduced to equations.",
+    tip: "Visit Philosophy for Contemplative Mathematics & the 7 rules.",
+  },
+};
 
 const MEMORY_KINDS_SUMMARY = [
   {
@@ -56,11 +109,17 @@ const LENS_META: Readonly<Record<ExplanationLens, { readonly label: string; read
   mathematics: { label: "In mathematics", summary: "Formal equations, operators & invariants" },
 };
 
+function infoForLocation(location: string): ViewInfo {
+  if (VIEW_INFO[location]) return VIEW_INFO[location]!;
+  if (location.startsWith("/journey/")) return VIEW_INFO["/journey"]!;
+  return VIEW_INFO["/"]!;
+}
+
 /**
- * Unified, draggable bottom floating dashboard controller:
- * - Natural, non-imposing route navigation
- * - Expandable "Different Memories" primer clarifying how memory systems differ
- * - Lens toggle (`In real life` <-> `In mathematics`) bound to `L` / `M` keystrokes with toast feedback
+ * Unified, draggable bottom floating controller:
+ * - Informative status & context for the current view/page (navigation lives in the yellow-dot breadcrumbs & hover TopNav)
+ * - Expandable "Memory Types" primer clarifying the 5 distinct memory systems
+ * - Lens toggle (`In real life` <-> `In mathematics`) bound to `L` / `M` keystrokes
  */
 export function FloatingDashboardController() {
   const [location, navigate] = useLocation();
@@ -71,6 +130,8 @@ export function FloatingDashboardController() {
   const [minimized, setMinimized] = useState(false);
   const [toastLens, setToastLens] = useState<ExplanationLens | null>(null);
   const toastTimer = useRef<number | null>(null);
+
+  const viewInfo = infoForLocation(location);
 
   const flipLens = useCallback(
     (explicit?: ExplanationLens) => {
@@ -84,7 +145,6 @@ export function FloatingDashboardController() {
     [lens, setLens],
   );
 
-  // Keystroke shortcut (`L` or `M`) to toggle In real life <-> In mathematics
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -192,13 +252,13 @@ export function FloatingDashboardController() {
         )}
       </AnimatePresence>
 
-      {/* Main unified floating bottom controller */}
-      <motion.nav
+      {/* Main unified floating bottom controller (informative about current view) */}
+      <motion.div
         drag
         dragMomentum={false}
         dragElastic={0.06}
-        aria-label="Unified observatory dashboard"
-        className="pointer-events-auto flex max-w-[96vw] cursor-grab flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-hairline bg-elevated/92 px-2.5 py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.68)] backdrop-blur-md active:cursor-grabbing lg:rounded-full"
+        aria-label="Current view controller"
+        className="pointer-events-auto flex max-w-[96vw] cursor-grab flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-hairline bg-elevated/92 px-3.5 py-2 shadow-[0_18px_50px_rgba(0,0,0,0.68)] backdrop-blur-md active:cursor-grabbing lg:rounded-full"
       >
         {minimized ? (
           <button
@@ -207,37 +267,24 @@ export function FloatingDashboardController() {
             className="flex items-center gap-2 px-2 py-0.5 font-mono text-[11px] text-starlight"
           >
             <span className="h-2 w-2 rounded-full bg-resonance" aria-hidden="true" />
-            <span>Chronos Dash · Expand</span>
+            <span>{viewInfo.title} · Expand</span>
           </button>
         ) : (
           <>
-            {/* Natural route pills */}
-            <div className="flex flex-wrap items-center justify-center gap-0.5">
-              {NAV_ITEMS.map((item) => {
-                const active =
-                  location === item.href || (item.href !== "/" && location.startsWith(`${item.href}/`));
-                return (
-                  <Tooltip key={item.href} content={item.tip}>
-                    <Link
-                      href={item.href}
-                      className={`relative rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
-                        active ? "text-void" : "text-muted hover:text-starlight"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="bottom-dash-active"
-                          transition={SPRING}
-                          className="absolute inset-0 rounded-full bg-starlight"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="relative z-10 whitespace-nowrap">{item.label}</span>
-                    </Link>
-                  </Tooltip>
-                );
-              })}
-            </div>
+            {/* Current View Informative Summary */}
+            <Tooltip content={viewInfo.tip} hint="Use left dots or hover top edge to navigate">
+              <div className="flex items-center gap-2.5 pr-1">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-resonance shadow-[0_0_8px_#E6A84C]" aria-hidden="true" />
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-xs font-semibold text-starlight whitespace-nowrap">
+                    {viewInfo.title}
+                  </span>
+                  <span className="hidden max-w-[34rem] truncate text-[11px] text-muted md:inline">
+                    {lens === "real-life" ? viewInfo.realLife : viewInfo.mathematics}
+                  </span>
+                </div>
+              </div>
+            </Tooltip>
 
             <span className="hidden h-4 w-px bg-hairline sm:inline-block" aria-hidden="true" />
 
@@ -289,9 +336,7 @@ export function FloatingDashboardController() {
                           aria-hidden="true"
                         />
                       )}
-                      <span className="relative z-10 flex items-center gap-1 whitespace-nowrap">
-                        <span>{LENS_META[id].label}</span>
-                      </span>
+                      <span className="relative z-10 whitespace-nowrap">{LENS_META[id].label}</span>
                     </button>
                   );
                 })}
@@ -299,11 +344,11 @@ export function FloatingDashboardController() {
               </div>
             </Tooltip>
 
-            <Tooltip content="Minimize dashboard bar">
+            <Tooltip content="Minimize controller">
               <button
                 type="button"
                 onClick={() => setMinimized(true)}
-                aria-label="Minimize dashboard controller"
+                aria-label="Minimize view controller"
                 className="rounded-full px-1.5 py-0.5 font-mono text-[10px] text-muted hover:text-starlight"
               >
                 −
@@ -311,7 +356,7 @@ export function FloatingDashboardController() {
             </Tooltip>
           </>
         )}
-      </motion.nav>
+      </motion.div>
     </div>
   );
 }

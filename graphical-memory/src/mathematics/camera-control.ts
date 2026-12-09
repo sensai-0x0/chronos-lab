@@ -15,7 +15,7 @@ export interface CameraPose {
 }
 
 export const DEFAULT_LAB_CAMERA: CameraPose = {
-  position: { x: 0, y: 20, z: 185 },
+  position: { x: 0, y: 32, z: 275 },
   lookAt: { x: 0, y: 0, z: 0 },
 };
 
