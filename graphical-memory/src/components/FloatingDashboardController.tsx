@@ -58,6 +58,12 @@ const VIEW_INFO: Readonly<Record<string, ViewInfo>> = {
     mathematics: "FIPS 180-4 diffusion, rank-3 SVD residual, and velocity-gradient tensors.",
     tip: "Use milestone halts in SHA-256 to inspect rounds 16, 32, 48, and 64.",
   },
+  "/adventure": {
+    title: "Agent Vector Adventure",
+    realLife: "Choose a branch or speak to steer your trajectory through 6D latent space.",
+    mathematics: "z_{t+1} = z_t + α(W·z_t + e(utterance)) over ℝ⁶ tensor fields.",
+    tip: "Click left yellow depth dots to rewind up any branch.",
+  },
   "/philosophy": {
     title: "Philosophy",
     realLife: "How memory becomes a predictive world model, Wonder Gallery & 7 rules.",

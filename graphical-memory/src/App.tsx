@@ -14,6 +14,7 @@ import { HomePage } from "./pages/HomePage";
 import { MathLevelsPage } from "./pages/MathLevelsPage";
 import { MusicPage } from "./pages/MusicPage";
 import { PhilosophyPage } from "./pages/PhilosophyPage";
+import { VectorAdventurePage } from "./pages/VectorAdventurePage";
 import { VisionPage } from "./pages/VisionPage";
 import { VisualMathPage } from "./pages/VisualMathPage";
 
@@ -81,6 +82,13 @@ export function App() {
                   {() => (
                     <EaselSheet title="Philosophy">
                       <PhilosophyPage />
+                    </EaselSheet>
+                  )}
+                </Route>
+                <Route path="/adventure">
+                  {() => (
+                    <EaselSheet title="Agent Vector Adventure">
+                      <VectorAdventurePage />
                     </EaselSheet>
                   )}
                 </Route>

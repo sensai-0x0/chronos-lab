@@ -12,6 +12,7 @@ const PAGE_DOTS = [
   { href: "/visual-math", label: "Visual Math" },
   { href: "/music", label: "Music" },
   { href: "/cyber", label: "Cyber" },
+  { href: "/adventure", label: "Adventure" },
   { href: "/philosophy", label: "Philosophy" },
   { href: "/vision", label: "Vision" },
 ] as const;

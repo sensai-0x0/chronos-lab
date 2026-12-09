@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/visual-math", label: "Visual Math", tip: "Seven lenses & Cadence Harmonograph", hint: "Live interactive canvases" },
   { href: "/music", label: "Music", tip: "Ode to music & interactive sine-wave oscilloscope", hint: "110 Hz – 1760 Hz" },
   { href: "/cyber", label: "Cyber", tip: "SHA-256 Avalanche, Adversarial Flatlands & Defender Islands", hint: "Timing & complex systems" },
+  { href: "/adventure", label: "Adventure", tip: "Agent Vector Adventure: Choose-your-own trajectory in 6D tensor space" },
   { href: "/philosophy", label: "Philosophy", tip: "Contemplative mathematics, world models & honest instruments" },
   { href: "/vision", label: "Vision", tip: "Chronos Lab vision & testament" },
 ] as const;

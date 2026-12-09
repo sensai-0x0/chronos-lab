@@ -15,6 +15,7 @@ const ROUTE_LABELS: Readonly<Record<string, string>> = {
   "/visual-math": "Visual Math",
   "/music": "Music",
   "/cyber": "Cyber",
+  "/adventure": "Adventure",
   "/philosophy": "Philosophy",
   "/vision": "Vision",
   "/mathematics/levels": "Math by Level",

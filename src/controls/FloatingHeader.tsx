@@ -11,6 +11,7 @@ const OBSERVATORY_PAGES = [
   { path: '/visual-math', label: 'Visual Math' },
   { path: '/music', label: 'Music' },
   { path: '/cyber', label: 'Cyber' },
+  { path: '/adventure', label: 'Adventure' },
   { path: '/philosophy', label: 'Philosophy' },
 ] as const;
 
