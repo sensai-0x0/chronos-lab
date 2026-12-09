@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { OBSERVATORY_BASE_URL, OBSERVATORY_PAGES } from '../routes';
+import { OBSERVATORY_PAGES } from '../routes';
 import { visualisations, type SimulationSettings } from '../schemas/simulation';
 import { labStore, useLab } from '../stores/lab-store';
 import { GALLERY_PRESETS, type GalleryPreset } from './GalleryPresets';
@@ -91,7 +91,7 @@ export function FloatingHeader({
         {OBSERVATORY_PAGES.filter((p) => p.path !== '/philosophy').map((page) => (
           <a
             key={page.path}
-            href={`${OBSERVATORY_BASE_URL}${page.path}`}
+            href={page.path}
             className="header-pill"
           >
             {page.label}
@@ -101,7 +101,7 @@ export function FloatingHeader({
         <span style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.12)' }} aria-hidden="true" />
 
         <a
-          href={`${OBSERVATORY_BASE_URL}/philosophy`}
+          href="/philosophy"
           className="header-pill accent"
         >
           Philosophy

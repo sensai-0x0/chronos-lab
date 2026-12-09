@@ -1,5 +1,3 @@
-export const OBSERVATORY_BASE_URL = 'https://chronos-graphical-memory.pages.dev';
-
 export const OBSERVATORY_PAGES = [
   { path: '/lab', label: 'Memory Lab' },
   { path: '/journey', label: '300 Years' },
@@ -17,8 +15,7 @@ export type ResolvedRootRoute =
   | { readonly kind: 'observatory'; readonly targetUrl: string; readonly label: string };
 
 /**
- * Explicitly maps URL pathnames so root routes never silently fall back
- * to the Lorenz attractor when visited directly on Cloudflare.
+ * Explicitly maps URL pathnames to same-origin Observatory routes.
  */
 export function resolveRootRoute(pathname: string): ResolvedRootRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -30,7 +27,7 @@ export function resolveRootRoute(pathname: string): ResolvedRootRoute {
   if (match) {
     return {
       kind: 'observatory',
-      targetUrl: `${OBSERVATORY_BASE_URL}${clean}`,
+      targetUrl: clean,
       label: match.label,
     };
   }

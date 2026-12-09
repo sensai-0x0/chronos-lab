@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { OBSERVATORY_BASE_URL, resolveRootRoute } from '../src/routes';
+import { resolveRootRoute } from '../src/routes';
 
 describe('explicit root route mapping', () => {
   test('maps home and /vision explicitly', () => {
@@ -8,30 +8,30 @@ describe('explicit root route mapping', () => {
     expect(resolveRootRoute('/vision/')).toEqual({ kind: 'vision' });
   });
 
-  test('maps observatory page routes explicitly to the Observatory host', () => {
+  test('maps observatory page routes explicitly on the same origin', () => {
     expect(resolveRootRoute('/lab')).toEqual({
       kind: 'observatory',
-      targetUrl: `${OBSERVATORY_BASE_URL}/lab`,
+      targetUrl: '/lab',
       label: 'Memory Lab',
     });
     expect(resolveRootRoute('/journey/bach-1738')).toEqual({
       kind: 'observatory',
-      targetUrl: `${OBSERVATORY_BASE_URL}/journey/bach-1738`,
+      targetUrl: '/journey/bach-1738',
       label: '300 Years',
     });
     expect(resolveRootRoute('/visual-math')).toEqual({
       kind: 'observatory',
-      targetUrl: `${OBSERVATORY_BASE_URL}/visual-math`,
+      targetUrl: '/visual-math',
       label: 'Visual Math',
     });
     expect(resolveRootRoute('/mathematics/levels')).toEqual({
       kind: 'observatory',
-      targetUrl: `${OBSERVATORY_BASE_URL}/mathematics/levels`,
+      targetUrl: '/mathematics/levels',
       label: 'Math Levels',
     });
     expect(resolveRootRoute('/adventure')).toEqual({
       kind: 'observatory',
-      targetUrl: `${OBSERVATORY_BASE_URL}/adventure`,
+      targetUrl: '/adventure',
       label: 'Adventure',
     });
   });

@@ -342,21 +342,31 @@ export function HomePage() {
 
         <div className="flex flex-wrap gap-1">
           {(["lorenz", "rossler", "aizawa"] as const).map((kind) => (
-            <button
+            <motion.button
               key={kind}
               type="button"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => {
                 setAttractor(kind);
                 setInteractions((c) => c + 1);
               }}
-              className={`rounded-full border px-2.5 py-1 font-mono text-[10px] capitalize transition-colors ${
+              className={`relative rounded-full border px-2.5 py-1 font-mono text-[10px] capitalize transition-colors ${
                 attractor === kind
-                  ? "border-[#ffd43b] bg-[#ffd43b] font-semibold text-void"
+                  ? "border-[#ffd43b] font-semibold text-void"
                   : "border-hairline bg-void/60 text-muted hover:text-starlight"
               }`}
             >
-              {kind}
-            </button>
+              {attractor === kind && (
+                <motion.span
+                  layoutId="home-attractor-pill"
+                  transition={SPRING}
+                  className="absolute inset-0 rounded-full bg-[#ffd43b]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">{kind}</span>
+            </motion.button>
           ))}
         </div>
 
@@ -381,14 +391,29 @@ export function HomePage() {
 
         <div className="flex flex-wrap gap-1.5 pt-1">
           <Tooltip content="Open the full Observatory Wings drawer">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => setWingsOpen((v) => !v)}
-              className="flex-1 rounded-full bg-[#ffd43b] px-3 py-1.5 text-[11px] font-semibold text-void transition-transform hover:scale-[1.02]"
+              className="flex-1 rounded-full bg-[#ffd43b] px-3 py-1.5 text-[11px] font-semibold text-void"
             >
               {wingsOpen ? "Hide Wings" : "Explore the Art"}
-            </button>
+            </motion.button>
           </Tooltip>
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => {
+              setPhase("journey");
+              setJourneyStep(0);
+              setAttractor("lorenz");
+            }}
+            className="rounded-full border border-[#ffd43b]/40 bg-void/70 px-3 py-1.5 text-[11px] font-medium text-[#ffd43b] hover:border-[#ffd43b]"
+          >
+            Journey
+          </motion.button>
           <Link
             href="/lab"
             className="rounded-full border border-neural/60 bg-void/70 px-3 py-1.5 text-[11px] font-medium text-neural transition-colors hover:border-neural"
@@ -397,6 +422,55 @@ export function HomePage() {
           </Link>
         </div>
       </motion.aside>
+
+      {/* Living, gently floating Journey Portal Dock for intuitive travel across all feature pages */}
+      {phase === "free" && !visionStageOpen && !wingsOpen && (
+        <motion.nav
+          aria-label="Travel the Observatory"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={SPRING}
+          className="fixed bottom-16 left-1/2 z-30 flex max-w-[94vw] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#ffd43b]/20 bg-elevated/72 px-3 py-2 backdrop-blur-md shadow-2xl"
+        >
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.05, y: -2 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              setPhase("journey");
+              setJourneyStep(0);
+              setAttractor("lorenz");
+            }}
+            className="rounded-full bg-[#ffd43b] px-3 py-1 font-mono text-[10px] font-semibold text-void shadow-md"
+          >
+            Begin Journey →
+          </motion.button>
+          {[
+            { href: "/lab", label: "Memory Lab" },
+            { href: "/journey", label: "300 Years" },
+            { href: "/visual-math", label: "Visual Math" },
+            { href: "/music", label: "Music" },
+            { href: "/cyber", label: "Cyber" },
+            { href: "/adventure", label: "Adventure" },
+            { href: "/philosophy", label: "Philosophy" },
+          ].map((dest, i) => (
+            <motion.div
+              key={dest.href}
+              animate={{ y: [0, -2.5, 0] }}
+              transition={{ duration: 3.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ y: -4, scale: 1.06 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Link
+                href={dest.href}
+                className="inline-block rounded-full border border-white/12 bg-void/65 px-2.5 py-1 text-[11px] font-medium text-starlight/90 transition-colors hover:border-[#ffd43b] hover:text-[#ffd43b]"
+              >
+                {dest.label}
+              </Link>
+            </motion.div>
+          ))}
+        </motion.nav>
+      )}
 
       {/* Bottom-right Scripted Dictionary Definition in Attractor Gold (#ffd43b) */}
       <div

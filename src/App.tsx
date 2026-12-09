@@ -95,34 +95,9 @@ export function App() {
   const ambientRef = useRef<AmbientAscentPlayer | null>(null);
   const lastFrameIdRef = useRef<string>('');
 
-  useEffect(() => {
-    if (resolvedRoute.kind === 'observatory') {
-      window.location.replace(resolvedRoute.targetUrl);
-    }
-  }, [resolvedRoute]);
-
   const registerInteraction = useCallback(() => {
     setInteractionCount((c) => c + 1);
   }, []);
-
-  if (resolvedRoute.kind === 'observatory') {
-    return (
-      <main className="app flex items-center justify-center p-6 text-center">
-        <div className="space-y-4">
-          <p className="chronos-triad-eyebrow">Chronos Lab · Observatory</p>
-          <h1 className="chronos-threshold-headline">Opening {resolvedRoute.label}…</h1>
-          <div className="flex justify-center gap-3">
-            <a href={resolvedRoute.targetUrl} className="walkthrough-btn primary">
-              Continue to {resolvedRoute.label}
-            </a>
-            <a href="/" className="walkthrough-btn">
-              Return Home
-            </a>
-          </div>
-        </div>
-      </main>
-    );
-  }
 
   // Deterministic arrival montage -> fade to black -> Chronos 4D modal
   useEffect(() => {
