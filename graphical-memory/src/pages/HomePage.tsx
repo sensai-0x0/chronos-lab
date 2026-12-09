@@ -91,13 +91,44 @@ export function HomePage() {
   const [attractor, setAttractor] = useState<AttractorKind>("lorenz");
   const [speed, setSpeed] = useState(1.2);
   const [wingsOpen, setWingsOpen] = useState(false);
-  const [chronosModalOpen, setChronosModalOpen] = useState(false);
+  const [phase, setPhase] = useState<"montage" | "fade-to-black" | "modal" | "journey" | "free">("montage");
+  const [montageCaption, setMontageCaption] = useState("Lorenz Butterfly · Where chaos takes wing…");
+  const [blackoutOpacity, setBlackoutOpacity] = useState(0);
+  const [journeyStep, setJourneyStep] = useState(0);
   const [visionStageOpen, setVisionStageOpen] = useState(false);
   const [interactions, setInteractions] = useState(0);
 
+  // Deterministic arrival montage (Lorenz -> Rössler -> Aizawa) -> fade to black -> Chronos 4D modal
   useEffect(() => {
-    const timer = window.setTimeout(() => setChronosModalOpen(true), 3000);
-    return () => window.clearTimeout(timer);
+    const start = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const s = (now - start) / 1000;
+      if (s < 1.8) {
+        setAttractor("lorenz");
+        setMontageCaption("Lorenz Butterfly · Where deterministic chaos takes wing…");
+      } else if (s < 3.6) {
+        setAttractor("rossler");
+        setMontageCaption("Rössler Ribbon · Folding time into luminous spirals…");
+      } else if (s < 5.2) {
+        setAttractor("aizawa");
+        setMontageCaption("Aizawa Torus · Currents weaving through four-dimensional space…");
+      } else if (s < 6.2) {
+        setPhase("fade-to-black");
+        const t = (s - 5.2) / 1.0;
+        setBlackoutOpacity(Math.sin(t * Math.PI));
+      } else {
+        setAttractor("lorenz");
+        setBlackoutOpacity(0);
+        setPhase("modal");
+        return;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
   const [dictVisible, setDictVisible] = useState(false);
   const [dictHovered, setDictHovered] = useState(false);
@@ -143,13 +174,125 @@ export function HomePage() {
       />
 
       <Chronos4DModal
-        open={chronosModalOpen}
-        onClose={() => setChronosModalOpen(false)}
+        open={phase === "modal"}
+        onClose={() => setPhase("free")}
+        onStartJourney={() => {
+          setPhase("journey");
+          setJourneyStep(0);
+          setAttractor("lorenz");
+        }}
         onViewVision={() => {
-          setChronosModalOpen(false);
+          setPhase("free");
           setVisionStageOpen(true);
         }}
       />
+
+      {/* Arrival montage caption + skip */}
+      {(phase === "montage" || phase === "fade-to-black") && (
+        <div
+          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#ffd43b]/30 bg-elevated/85 px-4 py-1.5 text-sm text-[#ffd43b] backdrop-blur-md"
+          style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }}
+        >
+          <span>{montageCaption}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setBlackoutOpacity(0);
+              setAttractor("lorenz");
+              setPhase("modal");
+            }}
+            style={{ fontStyle: "normal" }}
+            className="rounded-full border border-hairline bg-void px-2.5 py-0.5 font-mono text-[10px] text-muted hover:text-starlight"
+          >
+            Skip
+          </button>
+        </div>
+      )}
+
+      {/* Fade-to-black veil */}
+      {blackoutOpacity > 0.01 && (
+        <div
+          className="pointer-events-none fixed inset-0 z-50 bg-void"
+          style={{ opacity: blackoutOpacity }}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Deterministic Fixed Journey bar after modal */}
+      {phase === "journey" && (
+        <aside className="fixed bottom-16 left-16 z-40 w-80 rounded-xl border border-[#ffd43b]/40 bg-elevated/92 p-3.5 text-xs shadow-2xl backdrop-blur-md">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[#ffd43b]">
+            <span>Fixed Journey · Step {journeyStep + 1} / 4</span>
+            <button type="button" onClick={() => setPhase("free")} className="text-muted hover:text-starlight">
+              Exit
+            </button>
+          </div>
+          {journeyStep === 0 && (
+            <>
+              <h3 className="mt-1 font-display text-sm font-semibold">1. Lorenz Chaos</h3>
+              <p className="mt-1 text-muted">Drag to orbit the twin-winged Lorenz attractor.</p>
+            </>
+          )}
+          {journeyStep === 1 && (
+            <>
+              <h3 className="mt-1 font-display text-sm font-semibold">2. Rössler Spiral</h3>
+              <p className="mt-1 text-muted">Watch time fold into a smooth three-dimensional ribbon.</p>
+            </>
+          )}
+          {journeyStep === 2 && (
+            <>
+              <h3 className="mt-1 font-display text-sm font-semibold">3. Enter Memory Lab</h3>
+              <p className="mt-1 text-muted">Explore the 3D neural memory graph and brain regions.</p>
+              <Link href="/lab" className="mt-2 inline-block rounded-full bg-neural px-3 py-1 text-[11px] font-medium text-void">
+                Open Memory Lab
+              </Link>
+            </>
+          )}
+          {journeyStep === 3 && (
+            <>
+              <h3 className="mt-1 font-display text-sm font-semibold">4. Step Into Vision</h3>
+              <p className="mt-1 text-muted">Reveal the Vision artwork beneath the golden rain.</p>
+              <button
+                type="button"
+                onClick={() => setVisionStageOpen(true)}
+                className="mt-2 inline-block rounded-full bg-[#ffd43b] px-3 py-1 text-[11px] font-semibold text-void"
+              >
+                View Vision
+              </button>
+            </>
+          )}
+          <div className="mt-3 flex justify-end gap-2">
+            {journeyStep > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const prev = journeyStep - 1;
+                  setJourneyStep(prev);
+                  setAttractor(prev === 0 ? "lorenz" : prev === 1 ? "rossler" : "aizawa");
+                }}
+                className="rounded-full border border-hairline px-3 py-1 text-[11px] text-muted hover:text-starlight"
+              >
+                Prev
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (journeyStep >= 3) {
+                  setPhase("free");
+                } else {
+                  const next = journeyStep + 1;
+                  setJourneyStep(next);
+                  setAttractor(next === 1 ? "rossler" : "aizawa");
+                }
+              }}
+              className="rounded-full bg-[#ffd43b] px-3 py-1 text-[11px] font-semibold text-void"
+            >
+              {journeyStep >= 3 ? "Finish" : "Next"}
+            </button>
+          </div>
+        </aside>
+      )}
 
       {/* Full-screen Vision with broken-down floating boxes over raining particles */}
       <AnimatePresence>

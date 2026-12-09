@@ -6,15 +6,16 @@ const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
 
 interface Chronos4DModalProps {
   readonly open: boolean;
+  readonly onStartJourney: () => void;
   readonly onViewVision: () => void;
   readonly onClose: () => void;
 }
 
 /**
- * Appears 3 seconds after first Home load with the scripted definition of `chronos`
- * and a 4D space-time tesseract where time is the fourth axis.
+ * Appears after the arrival montage & fade-to-black with an evocative title,
+ * scripted `chronos` definition, 4D space-time tesseract, and exploration options.
  */
-export function Chronos4DModal({ open, onViewVision, onClose }: Chronos4DModalProps) {
+export function Chronos4DModal({ open, onStartJourney, onViewVision, onClose }: Chronos4DModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -114,17 +115,24 @@ export function Chronos4DModal({ open, onViewVision, onClose }: Chronos4DModalPr
             </button>
 
             <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontStyle: "italic" }} className="text-[#ffd43b]">
-              <p className="mb-1.5 text-base tracking-wide text-starlight/90">
+              <p className="mb-1 text-sm tracking-wide text-starlight/80">
                 Bringing the magic back…
               </p>
-              <h2 id="gm-chronos-def" className="text-3xl font-semibold">
+              <h2 className="mb-2 font-display text-xl font-semibold not-italic text-starlight">
+                Time, Remembered in Four Dimensions
+              </h2>
+              <p id="gm-chronos-def" className="text-2xl font-semibold">
                 chronos{" "}
                 <span className="font-mono text-xs not-italic opacity-75">/ˈkrɒnɒs/</span>{" "}
                 <span className="text-lg opacity-85">n.</span>
-              </h2>
-              <p className="mt-1.5 text-lg leading-snug text-[#ffe066]">
+              </p>
+              <p className="mt-1 text-lg leading-snug text-[#ffe066]">
                 measured, sequential time; the fourth axis along which every living pattern unfolds, remembers, and
                 transforms.
+              </p>
+              <p className="mt-2 font-sans text-xs not-italic leading-relaxed text-muted">
+                Every orbit, wave, and memory trace here is a living witness to the passage of time—built to serve the
+                irreducibly human experience of Life.
               </p>
             </div>
 
@@ -139,20 +147,27 @@ export function Chronos4DModal({ open, onViewVision, onClose }: Chronos4DModalPr
               </span>
             </div>
 
-            <div className="mt-4 flex justify-end gap-2">
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={onClose}
                 className="rounded-full border border-hairline bg-void px-4 py-2 text-xs text-muted hover:text-starlight"
               >
-                Keep exploring
+                Free Explore
               </button>
               <button
                 type="button"
                 onClick={onViewVision}
-                className="rounded-full bg-[#ffd43b] px-5 py-2 text-xs font-semibold text-void transition-transform hover:scale-[1.02]"
+                className="rounded-full border border-hairline bg-void px-4 py-2 text-xs text-starlight hover:border-[#ffd43b]"
               >
                 View Vision
+              </button>
+              <button
+                type="button"
+                onClick={onStartJourney}
+                className="rounded-full bg-[#ffd43b] px-5 py-2 text-xs font-semibold text-void transition-transform hover:scale-[1.02]"
+              >
+                Begin Fixed Journey
               </button>
             </div>
           </motion.div>

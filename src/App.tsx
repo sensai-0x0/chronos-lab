@@ -3,15 +3,23 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
 import { AmbientAscentPlayer } from './audio/ambient-ascent';
-import { ControlPanel } from './controls/ControlPanel';
 import { ChronosIntroModal } from './controls/ChronosIntroModal';
+import { ControlPanel } from './controls/ControlPanel';
 import { DictionaryDefinition } from './controls/DictionaryDefinition';
 import { ExploreWalkthrough } from './controls/ExploreWalkthrough';
+import { FixedJourneyBar } from './controls/FixedJourneyBar';
 import { FloatingHeader } from './controls/FloatingHeader';
 import { GALLERY_PRESETS, type GalleryPreset } from './controls/GalleryPresets';
 import { VisionOverlay } from './controls/VisionOverlay';
 import type { SimulationSettings } from './schemas/simulation';
 import { labStore, useLab } from './stores/lab-store';
+import {
+  FADE_TO_BLACK_END_SEC,
+  FIXED_JOURNEY_STEPS,
+  clampJourneyIndex,
+  resolveArrivalState,
+  type ArrivalPhase,
+} from './temporal/arrival-journey';
 import { Flow } from './visualisation/Flow';
 import { IncidentGlow } from './visualisation/IncidentGlow';
 import { Manifold } from './visualisation/Manifold';
@@ -70,26 +78,52 @@ function Scene({ settings }: { readonly settings: SimulationSettings }) {
 
 export function App() {
   const settings = useLab((s) => s.settings);
-  const [walkthroughOpen, setWalkthroughOpen] = useState(true);
-  const [chronosModalOpen, setChronosModalOpen] = useState(false);
+  const [phase, setPhase] = useState<ArrivalPhase>('montage');
+  const [montageCaption, setMontageCaption] = useState('Where deterministic chaos takes wing…');
+  const [blackoutOpacity, setBlackoutOpacity] = useState(0);
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const [journeyIndex, setJourneyIndex] = useState(0);
   const [visionOpen, setVisionOpen] = useState(false);
   const [interactionCount, setInteractionCount] = useState(0);
   const [activePreset, setActivePreset] = useState<GalleryPreset>(GALLERY_PRESETS[0]!);
   const [poseKey, setPoseKey] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const ambientRef = useRef<AmbientAscentPlayer | null>(null);
-
-  // Display 4D Chronos scripted-definition modal 3 seconds after first load
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setChronosModalOpen(true);
-    }, 3000);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const lastFrameIdRef = useRef<string>('');
 
   const registerInteraction = useCallback(() => {
     setInteractionCount((c) => c + 1);
   }, []);
+
+  // Deterministic arrival montage -> fade to black -> Chronos 4D modal
+  useEffect(() => {
+    if (phase !== 'montage' && phase !== 'fade-to-black') return;
+    const start = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const elapsedSec = (now - start) / 1000;
+      const state = resolveArrivalState(elapsedSec);
+      setBlackoutOpacity(state.blackoutOpacity);
+      setMontageCaption(`${state.frame.label} · ${state.frame.caption}`);
+
+      if (state.frame.id !== lastFrameIdRef.current) {
+        lastFrameIdRef.current = state.frame.id;
+        labStore.getState().update(state.frame.settings);
+      }
+
+      if (elapsedSec >= FADE_TO_BLACK_END_SEC) {
+        setBlackoutOpacity(0);
+        setPhase('modal');
+        return;
+      }
+      setPhase(state.phase);
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const ambient = new AmbientAscentPlayer();
@@ -103,14 +137,10 @@ export function App() {
   useEffect(() => {
     const ambient = ambientRef.current;
     if (!ambient) return;
-    if (soundOn) {
-      ambient.start();
-    } else {
-      ambient.stop();
-    }
+    if (soundOn) ambient.start();
+    else ambient.stop();
   }, [soundOn]);
 
-  // Also trigger dictionary display when settings change after initial load
   useEffect(() => {
     return labStore.subscribe((state, prev) => {
       if (state.settings !== prev.settings || state.stream.events.length !== prev.stream.events.length) {
@@ -125,24 +155,36 @@ export function App() {
     labStore.getState().update(preset.settings);
   }, []);
 
+  const selectJourneyStep = useCallback((rawIndex: number) => {
+    const idx = clampJourneyIndex(rawIndex);
+    setJourneyIndex(idx);
+    const step = FIXED_JOURNEY_STEPS[idx]!;
+    if (step.settings) {
+      labStore.getState().update(step.settings);
+    }
+    if (step.kind === 'vision') {
+      setVisionOpen(true);
+    }
+  }, []);
+
+  const isIntro = phase === 'montage' || phase === 'fade-to-black';
+
   return (
-    <main
-      className="lab"
-      onPointerDown={registerInteraction}
-      onWheel={registerInteraction}
-    >
-      <FloatingHeader
-        walkthroughOpen={walkthroughOpen}
-        onToggleWalkthrough={() => setWalkthroughOpen((v) => !v)}
-        activePresetId={activePreset.id}
-        onSelectPreset={handleSelectPreset}
-        soundOn={soundOn}
-        onToggleSound={() => setSoundOn((v) => !v)}
-        onOpenVision={() => {
-          setChronosModalOpen(false);
-          setVisionOpen(true);
-        }}
-      />
+    <main className="lab" onPointerDown={registerInteraction} onWheel={registerInteraction}>
+      {!isIntro && (
+        <FloatingHeader
+          walkthroughOpen={walkthroughOpen}
+          onToggleWalkthrough={() => setWalkthroughOpen((v) => !v)}
+          activePresetId={activePreset.id}
+          onSelectPreset={handleSelectPreset}
+          soundOn={soundOn}
+          onToggleSound={() => setSoundOn((v) => !v)}
+          onOpenVision={() => {
+            setPhase('free');
+            setVisionOpen(true);
+          }}
+        />
+      )}
 
       <Canvas camera={{ position: [0, 1.5, 5], fov: 50 }} dpr={[1, 2]}>
         <color attach="background" args={['#05060a']} />
@@ -156,15 +198,51 @@ export function App() {
         <OrbitControls enableDamping />
       </Canvas>
 
-      {!visionOpen && <ControlPanel />}
-      {!visionOpen && <ExploreWalkthrough open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />}
-      {!visionOpen && <DictionaryDefinition interactionCount={interactionCount} />}
+      {/* Arrival montage caption + skip */}
+      {isIntro && (
+        <div className="montage-caption-bar">
+          <span>{montageCaption}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setBlackoutOpacity(0);
+              setPhase('modal');
+            }}
+            className="walkthrough-btn"
+          >
+            Skip intro
+          </button>
+        </div>
+      )}
+
+      {/* Fade-to-black veil */}
+      {blackoutOpacity > 0.01 && (
+        <div className="blackout-veil" style={{ opacity: blackoutOpacity }} aria-hidden="true" />
+      )}
+
+      {!isIntro && !visionOpen && <ControlPanel />}
+      {!isIntro && !visionOpen && phase === 'journey' && (
+        <FixedJourneyBar
+          stepIndex={journeyIndex}
+          onSelectStep={selectJourneyStep}
+          onOpenVision={() => setVisionOpen(true)}
+          onExit={() => setPhase('free')}
+        />
+      )}
+      {!isIntro && !visionOpen && phase !== 'journey' && (
+        <ExploreWalkthrough open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />
+      )}
+      {!isIntro && !visionOpen && <DictionaryDefinition interactionCount={interactionCount} />}
 
       <ChronosIntroModal
-        open={chronosModalOpen}
-        onClose={() => setChronosModalOpen(false)}
+        open={phase === 'modal'}
+        onClose={() => setPhase('free')}
+        onStartJourney={() => {
+          setPhase('journey');
+          selectJourneyStep(0);
+        }}
         onViewVision={() => {
-          setChronosModalOpen(false);
+          setPhase('free');
           setVisionOpen(true);
         }}
       />

@@ -3,15 +3,21 @@ import { TESSERACT_EDGES, projectTesseract4D } from '../mathematics/tesseract4d'
 
 interface ChronosIntroModalProps {
   readonly open: boolean;
+  readonly onStartJourney: () => void;
   readonly onViewVision: () => void;
   readonly onClose: () => void;
 }
 
 /**
- * Appears 3 seconds after first home page load with the scripted dictionary definition
- * of `chronos` and a live 4D space-time tesseract where time is the 4th axis.
+ * Appears after the arrival montage & fade-to-black with an evocative title,
+ * scripted `chronos` definition, 4D space-time tesseract, and clear exploration options.
  */
-export function ChronosIntroModal({ open, onViewVision, onClose }: ChronosIntroModalProps) {
+export function ChronosIntroModal({
+  open,
+  onStartJourney,
+  onViewVision,
+  onClose,
+}: ChronosIntroModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -97,23 +103,21 @@ export function ChronosIntroModal({ open, onViewVision, onClose }: ChronosIntroM
         </button>
 
         <div className="chronos-script-header">
-          <p
-            style={{
-              margin: '0 0 8px',
-              fontSize: '15px',
-              letterSpacing: '0.01em',
-              color: '#f3f4f8',
-              opacity: 0.9,
-            }}
-          >
-            Bringing the magic back…
-          </p>
-          <h2 id="chronos-def-title" className="chronos-script-word">
-            chronos <span className="chronos-script-phonetic">/ˈkrɒnɒs/</span> <span className="chronos-script-pos">n.</span>
+          <p className="chronos-announcement">Bringing the magic back…</p>
+          <h2 id="chronos-def-title" className="chronos-modal-headline">
+            Time, Remembered in Four Dimensions
           </h2>
+          <p className="chronos-script-word-line">
+            chronos <span className="chronos-script-phonetic">/ˈkrɒnɒs/</span>{' '}
+            <span className="chronos-script-pos">n.</span>
+          </p>
           <p className="chronos-script-def">
             measured, sequential time; the fourth axis along which every living pattern unfolds, remembers, and
             transforms.
+          </p>
+          <p className="chronos-vision-bridge">
+            Every orbit, wave, and memory trace here is a living witness to the passage of time—built to serve the
+            irreducibly human experience of Life.
           </p>
         </div>
 
@@ -128,10 +132,13 @@ export function ChronosIntroModal({ open, onViewVision, onClose }: ChronosIntroM
 
         <div className="chronos-modal-footer">
           <button type="button" onClick={onClose} className="walkthrough-btn">
-            Keep exploring
+            Free Explore
           </button>
-          <button type="button" onClick={onViewVision} className="walkthrough-btn primary">
+          <button type="button" onClick={onViewVision} className="walkthrough-btn">
             View Vision
+          </button>
+          <button type="button" onClick={onStartJourney} className="walkthrough-btn primary">
+            Begin Fixed Journey
           </button>
         </div>
       </div>
