@@ -22,15 +22,26 @@ export function TopNav() {
 
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       if (e.clientY <= 28) setHovered(true);
     };
+    const onAmbient = (e: Event) => {
+      const custom = e as CustomEvent<boolean>;
+      if (typeof custom.detail === "boolean") setSoundOn(custom.detail);
+    };
     window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("chronos-ambient-state", onAmbient);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("chronos-ambient-state", onAmbient);
+    };
   }, []);
 
+  const isOscilloscopePage = location === "/music";
+  const toggleSound = () => window.dispatchEvent(new CustomEvent("chronos-toggle-ambient"));
   const visible = !focusMode && (hovered || focused);
 
   return (
@@ -45,6 +56,40 @@ export function TopNav() {
         )}
       </div>
 
+      {/* Persistent Philosophy · Vision · Sound companion header following the user across every route */}
+      {!focusMode && !visible && (
+        <div className="fixed top-2.5 right-4 z-40 flex items-center gap-1.5 rounded-full border border-hairline bg-elevated/82 px-2.5 py-1 text-[11px] backdrop-blur-md">
+          <Link
+            href="/philosophy"
+            className={`rounded-full px-2 py-0.5 font-medium transition-colors ${
+              location === "/philosophy" ? "bg-[#ffd43b] text-void" : "text-starlight/85 hover:text-[#ffd43b]"
+            }`}
+          >
+            Philosophy
+          </Link>
+          <Link
+            href="/vision"
+            className={`rounded-full px-2 py-0.5 font-medium transition-colors ${
+              location === "/vision" ? "bg-[#ffd43b] text-void" : "text-starlight/85 hover:text-[#ffd43b]"
+            }`}
+          >
+            Vision
+          </Link>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            className={`rounded-full px-2 py-0.5 font-mono text-[10px] transition-colors ${
+              soundOn && !isOscilloscopePage
+                ? "bg-[#ffd43b] font-semibold text-void"
+                : "text-[#ffd43b] hover:bg-white/5"
+            }`}
+          >
+            {soundOn ? (isOscilloscopePage ? "Sound: Paused" : "Sound: On") : "Sound: Off"}
+          </button>
+        </div>
+      )}
+
       <motion.header
         initial={false}
         animate={visible ? { y: 0, opacity: 1 } : { y: -76, opacity: 0 }}
@@ -55,7 +100,7 @@ export function TopNav() {
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
         }}
-        className={`fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-6xl -translate-x-1/2 ${
+        className={`fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-7xl -translate-x-1/2 ${
           visible ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
@@ -65,7 +110,7 @@ export function TopNav() {
         >
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-full px-2 py-1 font-display text-sm font-semibold tracking-tight text-starlight transition-colors hover:text-resonance focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+            className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1 font-display text-sm font-semibold tracking-tight text-starlight transition-colors hover:text-resonance focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
           >
             <span className="h-2 w-2 rounded-full bg-resonance shadow-[0_0_10px_#E6A84C]" aria-hidden="true" />
             <span>Chronos Lab</span>
@@ -78,7 +123,7 @@ export function TopNav() {
                 <Tooltip key={item.href} content={item.tip} hint={"hint" in item ? item.hint : undefined}>
                   <Link
                     href={item.href}
-                    className={`relative rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
+                    className={`relative shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural ${
                       active ? "text-void" : "text-muted hover:text-starlight"
                     }`}
                   >
@@ -95,6 +140,18 @@ export function TopNav() {
                 </Tooltip>
               );
             })}
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              className={`ml-1 shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors ${
+                soundOn && !isOscilloscopePage
+                  ? "border-[#ffd43b] bg-[#ffd43b] font-semibold text-void"
+                  : "border-[#ffd43b]/35 text-[#ffd43b] hover:border-[#ffd43b]"
+              }`}
+            >
+              {soundOn ? (isOscilloscopePage ? "Sound: Paused" : "Sound: On") : "Sound: Off"}
+            </button>
           </div>
         </nav>
       </motion.header>

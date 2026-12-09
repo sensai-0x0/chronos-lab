@@ -23,13 +23,13 @@ const VISION_FRAGMENTS = [
   },
   {
     pos: 'mid-right',
-    title: 'Free From New Kings',
-    text: 'Free ourselves from out-of-control capitalism and concentrated power—keep knowledge and craft open to all.',
+    title: 'Shared Craft & Abundance',
+    text: 'Open knowledge, living systems, and creative craft belong to everyone—tools built to uplift people and planet together.',
   },
   {
     pos: 'bottom-left',
-    title: 'Dance in the Streets',
-    text: 'If we cannot steer the ship onto course, we go down dancing in the streets—together, with open hearts and active souls.',
+    title: 'Dance in the Streets United',
+    text: "We strongly believe that we know enough biology to dance on the streets united… and just because we're alive!",
   },
   {
     pos: 'bottom-right',

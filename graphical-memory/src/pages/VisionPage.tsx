@@ -67,10 +67,9 @@ export function VisionPage() {
                   lived human experience, never diminish it.
                 </p>
                 <p>
-                  We have a responsibility to <strong>protect our Earth</strong> and to{" "}
-                  <strong>free ourselves from the burden of out-of-control capitalism</strong>—a system that has concentrated
-                  power and created new Kings at the expense of people and planet. And if we can&apos;t steer the ship onto
-                  course, then we may as well go down dancing in the streets: together, with open hearts and active souls.
+                  We have a responsibility to <strong>protect and celebrate our living Earth</strong>—and we strongly
+                  believe that <strong>we know enough biology to dance on the streets united</strong>, with open hearts
+                  and active souls, just because we&apos;re alive!
                 </p>
                 <p>
                   My focus in my work is technology-based, and it is also where I feel most creative. Chronos Lab is an

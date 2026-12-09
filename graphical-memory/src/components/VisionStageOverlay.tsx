@@ -24,8 +24,8 @@ const VISION_QUOTES = [
   },
   {
     pos: "bottom-24 right-10",
-    title: "Peace and Love, World.",
-    text: "Dance in the streets with open hearts and active souls—every trace here honours the beautiful things in the world.",
+    title: "Dance in the Streets United",
+    text: "We strongly believe that we know enough biology to dance on the streets united… and just because we're alive!",
   },
 ] as const;
 

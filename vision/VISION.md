@@ -19,7 +19,7 @@ Before any line of code, before any equation or shader, there are the things tha
 
 I am not an advocate for transhumanism. I believe the **first-person experience of Life** is unique, irreducibly special, and not something to be engineered away or outsourced. Technology should serve lived human experience, never diminish it.
 
-We have a responsibility to **protect our Earth** and to **free ourselves from the burden of out-of-control capitalism**—a system that has concentrated power and created new Kings at the expense of people and planet. And if we can't steer the ship onto course, then we may as well go down dancing in the streets: together, with open hearts and active souls.
+We have a responsibility to **protect and celebrate our living Earth**—and we strongly believe that **we know enough biology to dance on the streets united**, with open hearts and active souls, just because we're alive!
 
 My focus in my work is technology-based, and it is also where I feel most creative. Chronos Lab is an expression of that belief—that rigorous engineering, mathematics, and real-time systems can be instruments of beauty, exploration, and human connection.
 

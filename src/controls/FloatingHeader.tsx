@@ -88,7 +88,7 @@ export function FloatingHeader({
 
         <span style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.12)' }} aria-hidden="true" />
 
-        {OBSERVATORY_PAGES.map((page) => (
+        {OBSERVATORY_PAGES.filter((p) => p.path !== '/philosophy').map((page) => (
           <a
             key={page.path}
             href={`${OBSERVATORY_BASE_URL}${page.path}`}
@@ -97,6 +97,15 @@ export function FloatingHeader({
             {page.label}
           </a>
         ))}
+
+        <span style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.12)' }} aria-hidden="true" />
+
+        <a
+          href={`${OBSERVATORY_BASE_URL}/philosophy`}
+          className="header-pill accent"
+        >
+          Philosophy
+        </a>
 
         <button type="button" onClick={onOpenVision} className="header-pill accent">
           Vision
