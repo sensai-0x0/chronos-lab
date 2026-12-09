@@ -1,0 +1,9 @@
+# Claude changes: Motif Journey
+
+A record of the changes Claude made to add the Motif Journey knowledge graph to `graphical-memory`, with breaking changes listed first in each phase.
+
+Each phase is its own branch, stacked in order on `feat/claude`. Merge them in this order:
+
+| Phase | Branch | Breaking changes |
+| --- | --- | --- |
+| [01 — Mathematics](01-mathematics.md) | `feat/claude-01-mathematics` | None |
