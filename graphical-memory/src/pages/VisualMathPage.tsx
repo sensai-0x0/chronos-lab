@@ -1,25 +1,33 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "wouter";
+import { FormulaMorph } from "../components/FormulaMorph";
+import { LensToggle } from "../components/LensToggle";
+import { VisualMathCanvas } from "../components/VisualMathCanvas";
+import { useLens } from "../context/LensContext";
 import { VISUAL_MATH_MODES } from "../data/chronos-content";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
 
 export function VisualMathPage() {
-  const [selectedId, setSelectedId] = useState("weave");
+  const { lens } = useLens();
+  const [selectedId, setSelectedId] = useState(VISUAL_MATH_MODES[0]!.id);
   const selected = VISUAL_MATH_MODES.find((m) => m.id === selectedId) ?? VISUAL_MATH_MODES[0]!;
 
   return (
     <div className="min-h-screen bg-void px-6 pt-28 pb-20 text-starlight">
       <div className="mx-auto max-w-4xl">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={SPRING} className="space-y-4">
-          <p className="font-mono text-xs text-neural">docs/visual-math</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-xs text-neural">docs/visual-math</p>
+            <LensToggle compact />
+          </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             Visual Math: Six Representations
           </h1>
           <p className="max-w-[68ch] text-base leading-relaxed text-muted">
-            Chronos Lab treats visualisations as interchangeable projections of the same underlying temporal tensor—every
-            view advances with a single deterministic clock so cadence, synchronisation, and geometry stay coupled.
+            Chronos Lab treats visualisations as interchangeable projections of the same underlying temporal tensor.
+            Select any mode to interact with its live canvas and translate the symbols into plain language.
           </p>
         </motion.div>
 
@@ -58,7 +66,7 @@ export function VisualMathPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={SPRING}
-            className="mt-6 rounded-xl border border-hairline bg-elevated p-6 sm:p-8"
+            className="mt-6 space-y-6 rounded-xl border border-hairline bg-elevated p-6 sm:p-8"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
@@ -70,12 +78,13 @@ export function VisualMathPage() {
               </span>
             </div>
 
-            <p className="mt-5 max-w-[65ch] text-base leading-relaxed text-starlight/90">{selected.description}</p>
+            <p className="max-w-[65ch] text-base leading-relaxed text-starlight/90">
+              {lens === "real-life" ? selected.realLife : selected.mathematics}
+            </p>
 
-            <div className="mt-6 rounded-xl border border-hairline bg-void/75 p-4">
-              <span className="block font-mono text-xs text-muted">Mathematical foundation</span>
-              <code className="mt-1.5 block font-mono text-sm text-neural">{selected.mathematics}</code>
-            </div>
+            <VisualMathCanvas mode={selected.id} title={selected.name} />
+
+            <FormulaMorph translation={selected.translation} />
           </motion.article>
         </AnimatePresence>
 

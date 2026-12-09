@@ -1,25 +1,47 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MEMORY_DIMENSIONS } from "../data/chronos-content";
-
-const NODES = MEMORY_DIMENSIONS.map((dim, i) => {
-  const angle = (i / MEMORY_DIMENSIONS.length) * Math.PI * 2 - Math.PI / 2;
-  const radius = i % 2 === 0 ? 118 : 82;
-  return {
-    ...dim,
-    x: 160 + Math.cos(angle) * radius,
-    y: 160 + Math.sin(angle) * radius,
-  };
-});
+import { useReducedMotion } from "../hooks/use-reduced-motion";
 
 interface MiniConstellationProps {
   readonly activeId: string;
+  readonly tempo: number;
   readonly onSelect: (id: string) => void;
 }
 
-export function MiniConstellation({ activeId, onSelect }: MiniConstellationProps) {
+export function MiniConstellation({ activeId, tempo, onSelect }: MiniConstellationProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [phase, setPhase] = useState(0);
+  const reducedMotion = useReducedMotion();
   const focusId = hoveredId ?? activeId;
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    let rafId = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      setPhase((p) => p + dt * 0.28 * tempo);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [tempo, reducedMotion]);
+
+  const nodes = MEMORY_DIMENSIONS.map((dim, i) => {
+    const baseAngle = (i / MEMORY_DIMENSIONS.length) * Math.PI * 2 - Math.PI / 2;
+    const angle = baseAngle + phase * (i % 2 === 0 ? 1 : -0.65);
+    const breathe = Math.sin(phase * 2.1 + i * 0.9) * 7;
+    const radius = (i % 2 === 0 ? 116 : 80) + breathe;
+    return {
+      ...dim,
+      x: 160 + Math.cos(angle) * radius,
+      y: 160 + Math.sin(angle) * radius,
+    };
+  });
 
   return (
     <div className="relative flex items-center justify-center">
@@ -27,16 +49,14 @@ export function MiniConstellation({ activeId, onSelect }: MiniConstellationProps
         viewBox="0 0 320 320"
         className="h-72 w-72 sm:h-80 sm:w-80"
         role="img"
-        aria-label="Interactive twelve-dimension Memory Atlas constellation"
+        aria-label="Interactive shifting twelve-dimension Systems of Memory constellation"
       >
-        {/* Subtle orbital guides */}
-        <circle cx="160" cy="160" r="82" fill="none" stroke="#1E2433" strokeWidth="1" strokeDasharray="3 5" />
-        <circle cx="160" cy="160" r="118" fill="none" stroke="#1E2433" strokeWidth="1" />
+        <circle cx="160" cy="160" r="80" fill="none" stroke="#1E2433" strokeWidth="1" strokeDasharray="3 5" />
+        <circle cx="160" cy="160" r="116" fill="none" stroke="#1E2433" strokeWidth="1" />
 
-        {/* Relational edges */}
-        {NODES.map((node, idx) => {
-          const next = NODES[(idx + 1) % NODES.length];
-          const opp = NODES[(idx + 5) % NODES.length];
+        {nodes.map((node, idx) => {
+          const next = nodes[(idx + 1) % nodes.length];
+          const opp = nodes[(idx + 5) % nodes.length];
           if (!next || !opp) return null;
           const isFocusEdge = node.id === focusId || next.id === focusId;
           return (
@@ -47,7 +67,7 @@ export function MiniConstellation({ activeId, onSelect }: MiniConstellationProps
                 x2={next.x}
                 y2={next.y}
                 stroke={isFocusEdge ? "#38BDF8" : "#1E2433"}
-                strokeOpacity={isFocusEdge ? 0.75 : 0.65}
+                strokeOpacity={isFocusEdge ? 0.78 : 0.6}
                 strokeWidth={isFocusEdge ? 1.5 : 1}
               />
               {idx % 2 === 0 && (
@@ -57,7 +77,7 @@ export function MiniConstellation({ activeId, onSelect }: MiniConstellationProps
                   x2={opp.x}
                   y2={opp.y}
                   stroke={node.id === focusId || opp.id === focusId ? "#E6A84C" : "#1E2433"}
-                  strokeOpacity={node.id === focusId || opp.id === focusId ? 0.65 : 0.3}
+                  strokeOpacity={node.id === focusId || opp.id === focusId ? 0.68 : 0.28}
                   strokeWidth={1}
                 />
               )}
@@ -65,18 +85,16 @@ export function MiniConstellation({ activeId, onSelect }: MiniConstellationProps
           );
         })}
 
-        {/* Central resonance core */}
         <motion.circle
           cx="160"
           cy="160"
           r="10"
           fill="#E6A84C"
-          animate={{ scale: [1, 1.18, 1], opacity: [0.8, 1, 0.8] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+          animate={reducedMotion ? undefined : { scale: [1, 1.18, 1], opacity: [0.8, 1, 0.8] }}
+          transition={{ duration: Math.max(1.2, 4.2 / tempo), repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Interactive memory dimension nodes */}
-        {NODES.map((node) => {
+        {nodes.map((node) => {
           const selected = node.id === focusId;
           return (
             <g
@@ -99,13 +117,11 @@ export function MiniConstellation({ activeId, onSelect }: MiniConstellationProps
               onBlur={() => setHoveredId(null)}
             >
               <circle cx={node.x} cy={node.y} r="14" fill="transparent" />
-              <motion.circle
+              <circle
                 cx={node.x}
                 cy={node.y}
                 r={selected ? 6.5 : 4}
                 fill={selected ? "#E6A84C" : "#38BDF8"}
-                animate={{ scale: selected ? 1.15 : 1 }}
-                transition={{ type: "spring", stiffness: 360, damping: 24 }}
               />
             </g>
           );

@@ -1,8 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "wouter";
+import { FormulaMorph } from "../components/FormulaMorph";
+import { LensToggle } from "../components/LensToggle";
 import { MiniConstellation } from "../components/MiniConstellation";
+import { TemporalRecallArc } from "../components/TemporalRecallArc";
 import { Tooltip } from "../components/Tooltip";
+import { VisualMathCanvas } from "../components/VisualMathCanvas";
+import { useLens } from "../context/LensContext";
 import {
   CONFLUENCE_DISCIPLINES,
   MEMORY_DIMENSIONS,
@@ -13,9 +18,11 @@ import {
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
 
 export function HomePage() {
+  const { lens } = useLens();
   const [activeDisciplineId, setActiveDisciplineId] = useState("mathematics");
-  const [activeModeId, setActiveModeId] = useState("weave");
+  const [activeModeId, setActiveModeId] = useState(VISUAL_MATH_MODES[0]!.id);
   const [activeDimId, setActiveDimId] = useState("systems-of-memory");
+  const [tempo, setTempo] = useState(1.0);
 
   const activeDiscipline = CONFLUENCE_DISCIPLINES.find((d) => d.id === activeDisciplineId) ?? CONFLUENCE_DISCIPLINES[0]!;
   const activeMode = VISUAL_MATH_MODES.find((m) => m.id === activeModeId) ?? VISUAL_MATH_MODES[0]!;
@@ -24,7 +31,7 @@ export function HomePage() {
   return (
     <div className="min-h-screen bg-void text-starlight">
       {/* HERO: Kinetic Blank Canvas */}
-      <section className="relative flex min-h-[92vh] items-center overflow-hidden pt-24 pb-16">
+      <section className="relative flex min-h-[92vh] items-center overflow-hidden pt-28 pb-16">
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
           style={{ backgroundImage: "url('/chronos-vision.png')" }}
@@ -35,7 +42,7 @@ export function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-5xl gap-10 px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+        <div className="relative z-10 mx-auto grid w-full max-w-5xl gap-10 px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -54,7 +61,7 @@ export function HomePage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Tooltip content="Launch the interactive 2D/3D memory graph" hint="Louvain communities · Depth blend">
+              <Tooltip content="Launch the interactive 2D/3D memory graph" hint="Louvain communities · Point-cloud brain">
                 <Link
                   href="/lab"
                   className="inline-flex items-center rounded-full bg-resonance px-5 py-2.5 text-sm font-medium text-void transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
@@ -62,14 +69,20 @@ export function HomePage() {
                   Open Memory Lab
                 </Link>
               </Tooltip>
-              <Tooltip content="Read the personal testament and creative philosophy">
+              <Tooltip content="Experience the interactive sine-wave oscilloscope" hint="110 Hz – 1760 Hz · Sound on/off">
                 <Link
-                  href="/vision"
-                  className="inline-flex items-center rounded-full border border-hairline bg-elevated/80 px-5 py-2.5 text-sm font-medium text-starlight backdrop-blur-md transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+                  href="/music"
+                  className="inline-flex items-center rounded-full border border-neural/60 bg-elevated/80 px-5 py-2.5 text-sm font-medium text-starlight backdrop-blur-md transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
                 >
-                  Read Vision
+                  Music🎶
                 </Link>
               </Tooltip>
+              <Link
+                href="/vision"
+                className="inline-flex items-center rounded-full border border-hairline bg-elevated/80 px-5 py-2.5 text-sm font-medium text-muted backdrop-blur-md transition-colors hover:text-starlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+              >
+                Read Vision
+              </Link>
             </div>
           </motion.div>
 
@@ -77,25 +90,46 @@ export function HomePage() {
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ ...SPRING, delay: 0.08 }}
-            className="flex flex-col items-center rounded-xl border border-hairline bg-elevated/65 p-5 backdrop-blur-md"
+            className="flex flex-col items-center rounded-xl border border-hairline bg-elevated/70 p-5 backdrop-blur-md"
           >
-            <MiniConstellation activeId={activeDimId} onSelect={setActiveDimId} />
-            <p className="mt-1 text-center font-mono text-xs text-muted">
-              {activeDim.title} · {activeDim.sources} sources
+            <MiniConstellation activeId={activeDimId} tempo={tempo} onSelect={setActiveDimId} />
+            <p className="mt-1 text-center font-mono text-xs text-starlight">
+              {activeDim.title} · <span className="text-muted">{activeDim.sources} sources</span>
             </p>
+            <div className="mt-4 w-full max-w-xs border-t border-hairline pt-3">
+              <div className="flex items-center justify-between font-mono text-[11px] text-muted">
+                <label htmlFor="constellation-tempo">Systems of memory tempo</label>
+                <output htmlFor="constellation-tempo" className="text-resonance">
+                  {tempo.toFixed(1)}× ({Math.round(tempo * 60)} bpm)
+                </output>
+              </div>
+              <input
+                id="constellation-tempo"
+                type="range"
+                min={0.2}
+                max={3.0}
+                step={0.1}
+                value={tempo}
+                onChange={(e) => setTempo(e.currentTarget.valueAsNumber)}
+                className="mt-1.5 w-full accent-resonance focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+              />
+            </div>
           </motion.div>
         </div>
       </section>
 
       {/* CHAPTER 1: The Multidimensional Confluence */}
       <section className="mx-auto max-w-5xl border-t border-hairline px-6 py-20">
-        <div className="max-w-[68ch] space-y-3">
-          <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            A multidimensional confluence of disparate worlds
-          </h2>
-          <p className="text-sm leading-relaxed text-muted sm:text-base">
-            Select a discipline to see how it meets the passage of time inside Chronos Lab.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-[65ch] space-y-3">
+            <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+              A multidimensional confluence of disparate worlds
+            </h2>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">
+              Select a discipline to see how it meets the passage of time inside Chronos Lab.
+            </p>
+          </div>
+          <LensToggle compact />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Disciplines">
@@ -128,7 +162,7 @@ export function HomePage() {
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeDiscipline.id}
+            key={`${activeDiscipline.id}-${lens}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -137,7 +171,9 @@ export function HomePage() {
           >
             <div className="sm:col-span-2">
               <h3 className="font-display text-lg font-medium text-starlight">{activeDiscipline.label}</h3>
-              <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">{activeDiscipline.summary}</p>
+              <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
+                {lens === "real-life" ? activeDiscipline.realLife : activeDiscipline.mathematics}
+              </p>
             </div>
             <div className="space-y-3 border-t border-hairline pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
               <div>
@@ -153,7 +189,7 @@ export function HomePage() {
         </AnimatePresence>
       </section>
 
-      {/* CHAPTER 2: Six Visual Math Lenses */}
+      {/* CHAPTER 2: Six Visual Math Lenses (Interactive Inline Canvas + FormulaMorph) */}
       <section className="mx-auto max-w-5xl border-t border-hairline px-6 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[65ch] space-y-3">
@@ -161,15 +197,18 @@ export function HomePage() {
               Six representations of a living system
             </h2>
             <p className="text-sm leading-relaxed text-muted sm:text-base">
-              Mathematics becomes something you can orbit, slow down, and feel across interchangeable lenses.
+              Click any representation to open its live interactive canvas—or translate the symbols below into plain words.
             </p>
           </div>
-          <Link
-            href="/visual-math"
-            className="rounded-full border border-hairline px-4 py-1.5 text-xs font-medium text-neural transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
-          >
-            Explore Visual Math
-          </Link>
+          <div className="flex items-center gap-2">
+            <LensToggle compact />
+            <Link
+              href="/visual-math"
+              className="rounded-full border border-hairline px-4 py-1.5 text-xs font-medium text-neural transition-colors hover:border-neural focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neural"
+            >
+              Visual Math view
+            </Link>
+          </div>
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -209,27 +248,34 @@ export function HomePage() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -8 }}
               transition={SPRING}
-              className="flex flex-col justify-between rounded-xl border border-hairline bg-elevated p-6"
+              className="space-y-5 rounded-xl border border-hairline bg-elevated p-6"
             >
-              <div className="space-y-4">
+              <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-2xl font-semibold">{activeMode.name}</h3>
                   <span className="rounded-full border border-hairline px-3 py-1 font-mono text-xs text-resonance">
                     {activeMode.status}
                   </span>
                 </div>
-                <p className="max-w-[65ch] text-base leading-relaxed text-muted">{activeMode.description}</p>
+                <p className="max-w-[65ch] text-sm leading-relaxed text-muted sm:text-base">
+                  {lens === "real-life" ? activeMode.realLife : activeMode.mathematics}
+                </p>
               </div>
-              <div className="mt-8 rounded-xl border border-hairline bg-void/70 p-4">
-                <span className="block font-mono text-xs text-muted">Mathematical core</span>
-                <code className="mt-1 block font-mono text-sm text-neural">{activeMode.mathematics}</code>
-              </div>
+
+              <VisualMathCanvas mode={activeMode.id} title={activeMode.name} />
+
+              <FormulaMorph translation={activeMode.translation} />
             </motion.div>
           </AnimatePresence>
         </div>
       </section>
 
-      {/* CHAPTER 3: Memory Atlas Digest */}
+      {/* CHAPTER 3: Additional Representation of Memory — Temporal Recall Arc */}
+      <section className="mx-auto max-w-5xl border-t border-hairline px-6 py-20">
+        <TemporalRecallArc />
+      </section>
+
+      {/* CHAPTER 4: Memory Atlas Digest */}
       <section className="mx-auto max-w-5xl border-t border-hairline px-6 py-20">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="space-y-4">
@@ -279,7 +325,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 4: Human First (Vision Digest) */}
+      {/* CHAPTER 5: Human First (Vision Digest) */}
       <section className="mx-auto max-w-5xl border-t border-hairline px-6 py-20">
         <div className="max-w-[70ch] space-y-4">
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -306,6 +352,9 @@ export function HomePage() {
           <div className="flex items-center gap-4">
             <Link href="/lab" className="text-neural hover:underline">
               Memory Lab
+            </Link>
+            <Link href="/music" className="text-resonance hover:underline">
+              Music🎶
             </Link>
             <Link href="/vision" className="text-starlight hover:underline">
               Full Vision
