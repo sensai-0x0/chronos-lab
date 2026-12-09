@@ -17,7 +17,7 @@ export interface ArcOptions {
   readonly height: number;
 }
 
-export const DEFAULT_ARC: ArcOptions = { turns: 1.75, radiusStart: 150, radiusEnd: 300, height: 560 };
+export const DEFAULT_ARC: ArcOptions = { turns: 1.5, radiusStart: 200, radiusEnd: 320, height: 620 };
 
 export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
@@ -32,7 +32,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** A point on the arc for t ∈ [0, 1]; y is the time axis, rising from past to present. */
 export function arcPoint(t: number, options: ArcOptions = DEFAULT_ARC): Point3 {
   const u = Math.min(1, Math.max(0, t));
-  const theta = 2 * Math.PI * options.turns * u - Math.PI / 2;
+  const theta = 2 * Math.PI * options.turns * u + Math.PI / 3;
   const radius = lerp(options.radiusStart, options.radiusEnd, u);
   return { x: radius * Math.cos(theta), y: -options.height / 2 + options.height * u, z: radius * Math.sin(theta) };
 }
